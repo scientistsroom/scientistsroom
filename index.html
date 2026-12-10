@@ -258,8 +258,21 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lc-code{display:block;height:28px}
 .lc-code svg{display:block;width:100%;height:100%}
 .lc-files{min-height:3em;margin-top:8px;font-size:8.5px;line-height:1.5;letter-spacing:.04em;opacity:.55}
+.lab-mood{display:none;cursor:default}
+.lab-mood:hover{background:transparent;color:#f5f5f5}
+.lab-mood .lc-k,.lab-mood .lc-num{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55)}
+.lab-mood .lc-fig svg{opacity:.75}
+.lm-sweep{transform-origin:60px 60px;animation:lmSweep 6s linear infinite}
+.lm-dot{animation:lmBlink 1.6s steps(1) infinite}
+@keyframes lmSweep{to{transform:rotate(360deg)}}
+@keyframes lmBlink{50%{opacity:0}}
+.lm-log{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:9.5px;letter-spacing:.12em;opacity:.55;font-variant-numeric:tabular-nums}
+.lm-log span:first-child::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:#f2e35a;vertical-align:1px;animation:lmBlink 1.6s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.lm-sweep,.lm-dot,.lm-log span:first-child::before{animation:none}}
 @media(max-width:900px){
 .lc-k,.lc-num{font-size:44px}
+.lab-grid .lab-mood{display:flex}
+.lab-grid .lab-mood .lc-body::after{display:none}
 .lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;gap:0;border-left:0;border-top:1px solid rgba(255,255,255,.16)}
 .lab-grid .lab-col{display:flex;aspect-ratio:1/1;height:auto;border-left:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);border-right:0}
 .lab-grid .lab-col:nth-child(2n){border-right:1px solid rgba(255,255,255,.16)}
@@ -271,7 +284,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lab-grid .lc-concept{font-size:11px;opacity:.75}
 .lab-grid .lc-fig{padding:10px 0 0}
 .lab-grid .lc-fig svg{max-height:none}
-.lab-grid .lc-body::after{content:attr(data-name);margin-top:6px;font-size:9.5px;letter-spacing:.12em;opacity:.55}
+.lab-grid .lc-body::after{content:attr(data-name);margin-top:6px;font-size:9px;letter-spacing:.06em;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lc-name{font-size:52px}
 .lab-caption span:nth-child(2){display:none}
 }
@@ -2089,6 +2102,39 @@ function buildLabColumn(lab) {
   return col;
 }
 
+/* LAB 06 slot — research-room mood tile (mobile 2×3 grid) */
+let labMoodTimer = null;
+function buildLabMood() {
+  const el = document.createElement("div");
+  el.className = "lab-col lab-mood";
+  el.setAttribute("aria-hidden","true");
+  el.innerHTML =
+    '<span class="lc-body">'+
+      '<span class="lc-head"><span class="lc-k">LAB</span><span class="lc-num">06</span></span>'+
+      '<span class="lc-rule"></span>'+
+      '<span class="lc-concept lm-note"></span>'+
+      '<span class="lc-fig"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1">'+
+        '<circle cx="60" cy="60" r="38" stroke-dasharray="2 4"/>'+
+        '<circle cx="60" cy="60" r="22" opacity=".5"/>'+
+        '<line x1="60" y1="6" x2="60" y2="40"/><line x1="60" y1="80" x2="60" y2="114"/>'+
+        '<line x1="6" y1="60" x2="40" y2="60"/><line x1="80" y1="60" x2="114" y2="60"/>'+
+        '<g class="lm-sweep"><line x1="60" y1="60" x2="60" y2="22" stroke-width="1.4"/></g>'+
+        '<circle class="lm-dot" cx="74" cy="47" r="2.6" fill="currentColor" stroke="none"/>'+
+      '</svg></span>'+
+      '<span class="lm-log"><span>STANDBY</span><span class="lm-clock">--:--:--</span></span>'+
+    '</span>';
+  el.querySelector(".lm-note").textContent = tr(translated("다음 연구를 준비 중입니다","Next experiment in preparation"));
+  const clock = el.querySelector(".lm-clock");
+  const tick = () => {
+    if(!el.isConnected) { clearInterval(labMoodTimer); return; }
+    clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Seoul"})+" KST";
+  };
+  clearInterval(labMoodTimer);
+  setTimeout(tick,0);
+  labMoodTimer = setInterval(tick,1000);
+  return el;
+}
+
 /* SR REPORTS — every record as a folder tab in one drawer */
 const TAB_PATH = "M0 34C11 34 14 31 17 26L29 7C32 2 35 0 41 0H219C225 0 228 2 231 7L243 26C246 31 249 34 260 34";
 function folderTab(className,left,label,meta,extra="") {
@@ -2206,6 +2252,7 @@ function renderProjectIndex(mode="all") {
         });
         grid.appendChild(col);
       });
+      grid.appendChild(buildLabMood());
 
       const cap = document.createElement("div");
       cap.className = "lab-caption";
