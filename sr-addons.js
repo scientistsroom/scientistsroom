@@ -889,3 +889,24 @@
   var tries = 0;
   (function wait() { fit(); if (!last && tries++ < 40) setTimeout(wait, 150); })();
 })();
+
+/* ================= 상단 "Projects" 제목 → LAB 01~05 전체 목록으로 ================= */
+/* 원래는 홈으로 닫혔는데, 어디서 누르든 LAB 전체 목록 첫 화면으로 오게 함 (닫기는 오른쪽 X) */
+(function () {
+  var home = document.getElementById('projectsHome');
+  if (!home) return;
+  home.setAttribute('aria-label', 'All LABs');
+  home.title = 'LAB 01–05';
+  home.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    var list = document.getElementById('projectIndexList');
+    var back = list && list.querySelector('.lab-caption .lab-back');
+    if (back) back.click();   // LAB 상세 → 전체 목록
+    var sort = document.querySelector('.project-sort-button[data-sort="lab"]');
+    if (sort && !sort.classList.contains('active')) sort.click();   // SR·YEAR 보기 → LAB 보기
+    else if (sort && !list.querySelector('.lab-grid')) sort.click();
+    if (list) list.scrollTo({ top: 0, behavior: 'smooth' });
+    var pager = list && list.querySelector('.m-pager');
+    if (pager) pager.scrollTo({ left: 0, behavior: 'smooth' });
+  }, true);
+})();
