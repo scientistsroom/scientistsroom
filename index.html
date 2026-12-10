@@ -2876,6 +2876,37 @@ document.querySelectorAll(".project-sort-button").forEach(button => {
   });
 });
 
+/* Desktop: two-finger horizontal swipe (trackpad) moves LAB ⇄ SR ⇄ YEAR */
+(() => {
+  const ORDER = ["lab","all","year"];
+  let acc = 0, lock = 0, resetT = null;
+  projectIndexList.addEventListener("wheel",e => {
+    if(window.matchMedia("(max-width:900px)").matches) return;
+    if(!projectIndexPanel.classList.contains("active")) return;
+    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)*1.2) return;
+    if(e.target.closest && e.target.closest(".sr-track")) return;   // let LAB detail cards scroll sideways
+    e.preventDefault();
+    const now = performance.now();
+    if(now < lock) return;
+    acc += e.deltaX;
+    clearTimeout(resetT); resetT = setTimeout(() => { acc = 0; },320);
+    if(Math.abs(acc) < 70) return;
+    const dir = acc > 0 ? 1 : -1;
+    acc = 0; lock = now + 750;
+    const cur = Math.max(0,ORDER.indexOf(projectSortMode));
+    const next = ORDER[cur+dir];
+    if(!next) {
+      projectIndexList.animate([{transform:"translateX(0)"},{transform:"translateX("+(-dir*18)+"px)"},{transform:"translateX(0)"}],{duration:320,easing:"ease-out"});
+      return;
+    }
+    selectedLab = null;
+    setSortButton(next);
+    renderProjectIndex(next);
+    projectIndexList.scrollTop = 0;
+    projectIndexList.animate([{transform:"translateX("+(dir*60)+"px)",opacity:0},{transform:"translateX(0)",opacity:1}],{duration:420,easing:"cubic-bezier(.16,1,.3,1)"});
+  },{passive:false});
+})();
+
 byId("projectCount").textContent = projects.length+" RESEARCH RECORDS";
 
 /* ABOUT PANEL */
