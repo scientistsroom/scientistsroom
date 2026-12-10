@@ -364,6 +364,28 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 @media(max-width:1400px){.wx-strip{grid-template-columns:minmax(180px,1.4fr) minmax(120px,1fr) auto auto minmax(230px,1.6fr) auto;gap:24px}.wx-strip>.wx-col:nth-of-type(4){display:none}}
 @media(max-width:1100px){.wx-strip>.wx-col:nth-of-type(5){display:none}.wx-strip{grid-template-columns:minmax(160px,1.4fr) auto auto minmax(220px,1.6fr) auto}}
 @media(max-width:900px){.wx-strip{display:none}}
+.tcone{margin:8px 0 40px;color:#f5f5f5}
+.tcone-stage{margin-top:10px}
+.tcone-svg{display:block;width:100%;height:auto;overflow:visible;color:#f5f5f5}
+.tc-axis,.tc-time{stroke:currentColor;stroke-width:1.2;fill:none}
+.tc-axis{opacity:.75}
+.tc-cone,.tc-ring{stroke:currentColor;stroke-width:1.3;fill:none}
+.tc-future{stroke-dasharray:3 5;opacity:.45}
+.tc-lab{fill:currentColor;font-family:Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em}
+.tc-year,.tc-no,.tc-lab,.tc-small{paint-order:stroke;stroke:#080808;stroke-width:5px;stroke-linejoin:round}
+.tc-year{fill:currentColor;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-size:12px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.tc-dim{opacity:.5}
+.tc-small{font-size:9px;letter-spacing:.14em;fill:currentColor}
+.tc-now{fill:#f2e35a}
+.tc-rec{cursor:pointer;outline:none}
+.tc-rec circle{fill:#050505;stroke:currentColor;stroke-width:1.4;transition:fill .2s,r .2s}
+.tc-rec .tc-hit{fill:transparent;stroke:none}
+.tc-no{fill:currentColor;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-size:11px;letter-spacing:.04em;opacity:.8;font-variant-numeric:tabular-nums}
+.tc-rec:hover circle:not(.tc-hit),.tc-rec.on circle:not(.tc-hit),.tc-rec:focus-visible circle:not(.tc-hit){fill:#f2e35a;stroke:#f2e35a}
+.tc-rec:hover .tc-no,.tc-rec.on .tc-no{opacity:1;fill:#f2e35a}
+.tcone-readout{display:flex;justify-content:space-between;gap:20px;margin-top:18px;padding:12px 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.75);white-space:nowrap}
+.tcone-readout .tr-b{overflow:hidden;text-overflow:ellipsis;color:#f5f5f5}
+@media(max-width:900px){.tcone-head{flex-direction:column;align-items:flex-start;gap:12px}.tcone-head .reports-meta{text-align:left}.tcone-readout{font-size:10px}.tc-no{font-size:10px}.tc-year{font-size:10.5px}.tc-lab{font-size:11px}}
 .reports.is-solo{margin-top:8px}
 .reports{margin:56px 0 90px;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-feature-settings:"tnum"}
 .reports-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18)}
@@ -2381,6 +2403,101 @@ function buildWxStrip() {
   return el;
 }
 
+/* YEAR — records on a spacetime light cone (vertex = now) */
+function buildTimeCone(width) {
+  const W = Math.max(300,Math.round(width));
+  const mobile = W < 700;
+  const H = Math.round(mobile ? W*1.45 : Math.min(W*0.58,800));
+  const cx = W/2, top = 34, bottom = H-28;
+  const vy = Math.round(top + (H-top-28)*0.34);
+  const tilt = mobile ? 0.2 : 0.13;
+  const maxRx = mobile ? W*0.42 : Math.min(W*0.28,460);
+  const pastSpan = bottom - 18 - vy - maxRx*tilt;
+  const slope = maxRx / pastSpan;
+  const NS = "http://www.w3.org/2000/svg";
+  const wrap = document.createElement("section");
+  wrap.className = "tcone";
+  const indexed = projects.map((project,index) => ({project,index}));
+  const byYear = {}, undated = [];
+  indexed.forEach(it => { const y = getYearValue(it.project); if(y>0) (byYear[y] = byYear[y]||[]).push(it); else undated.push(it); });
+  const years = Object.keys(byYear).map(Number).sort((a,b)=>b-a);
+  const first = years[years.length-1];
+  wrap.innerHTML =
+    '<div class="reports-head tcone-head"><span class="reports-title">SR SPACETIME</span><span class="reports-meta"><span>RECORDS IN TIME</span><span><b>'+first+'</b> — NOW · '+String(projects.length).padStart(3,"0")+' RECORDS</span></span></div>'+
+    '<div class="tcone-stage"></div>'+
+    '<div class="tcone-readout"><span class="tr-a">● OBSERVER AT NOW</span><span class="tr-b">'+(mobile?"TAP A RECORD":"HOVER A RECORD")+'</span></div>';
+  const svg = document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("class","tcone-svg");
+  const el = (tag,attrs,parent=svg) => { const e = document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); parent.appendChild(e); return e; };
+  const txt = (x,y,t,cls,anchor="start",parent=svg) => { const e = el("text",{x,y,class:cls,"text-anchor":anchor},parent); e.textContent = t; return e; };
+  el("defs",{}).innerHTML = '<marker id="tcArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor" stroke-width="1.4"/></marker>';
+  // space axes
+  const ax = W*(mobile?0.47:0.44), ay = H*(mobile?0.10:0.13);
+  el("line",{x1:cx-ax,y1:vy+ay,x2:cx+ax,y2:vy-ay,class:"tc-axis","marker-start":"url(#tcArrow)","marker-end":"url(#tcArrow)"});
+  el("line",{x1:cx-ax,y1:vy-ay,x2:cx+ax,y2:vy+ay,class:"tc-axis","marker-start":"url(#tcArrow)","marker-end":"url(#tcArrow)"});
+  const sp1 = txt(cx-ax*0.80,vy+ay*0.80-10,"SPACE","tc-lab","middle"); sp1.setAttribute("transform","rotate("+(-Math.atan2(ay,ax)*180/Math.PI)+" "+(cx-ax*0.80)+" "+(vy+ay*0.80-10)+")");
+  const sp2 = txt(cx+ax*0.80,vy+ay*0.80-10,"SPACE","tc-lab","middle"); sp2.setAttribute("transform","rotate("+(Math.atan2(ay,ax)*180/Math.PI)+" "+(cx+ax*0.80)+" "+(vy+ay*0.80-10)+")");
+  // time axis
+  el("line",{x1:cx,y1:bottom+14,x2:cx,y2:top-14,class:"tc-time","marker-end":"url(#tcArrow)","marker-start":"url(#tcArrow)"});
+  const tl = txt(cx+12,top+20,"TIME","tc-lab tc-time-lab"); tl.setAttribute("transform","rotate(-90 "+(cx+12)+" "+(top+20)+")");
+  // cone edges
+  const futSpan = vy - top - 16;
+  el("line",{x1:cx,y1:vy,x2:cx-pastSpan*slope,y2:vy+pastSpan,class:"tc-cone"});
+  el("line",{x1:cx,y1:vy,x2:cx+pastSpan*slope,y2:vy+pastSpan,class:"tc-cone"});
+  el("line",{x1:cx,y1:vy,x2:cx-futSpan*slope,y2:vy-futSpan,class:"tc-cone tc-future"});
+  el("line",{x1:cx,y1:vy,x2:cx+futSpan*slope,y2:vy-futSpan,class:"tc-cone tc-future"});
+  // future rings
+  [[0.5,String(new Date().getFullYear()+1)],[1,"NEXT · LAB 06"]].forEach(([f,label]) => {
+    const d = futSpan*f, rx = d*slope;
+    el("ellipse",{cx,cy:vy-d,rx,ry:rx*tilt,class:"tc-ring tc-future"});
+    txt(cx+rx+14,vy-d+4,label,"tc-year tc-dim");
+  });
+  // now
+  el("circle",{cx,cy:vy,r:4.5,class:"tc-now"});
+  txt(cx+14,vy-10,"NOW","tc-year");
+  // past rings
+  const readA = wrap.querySelector(".tr-a"), readB = wrap.querySelector(".tr-b");
+  const dots = [];
+  const addRecord = (it,x,y,labelAbove) => {
+    const g = el("g",{class:"tc-rec",tabindex:"0",role:"button"});
+    el("circle",{cx:x,cy:y,r:mobile?4:4.5},g);
+    el("circle",{cx:x,cy:y,r:14,class:"tc-hit"},g);
+    txt(x,labelAbove?y-10:y+19,it.project.number.replace("SR-",""),"tc-no","middle",g);
+    const t = el("title",{},g); t.textContent = it.project.number+" · "+displayProjectTitle(it.project);
+    const show = () => { readA.textContent = "● "+it.project.number+" · "+(it.project.year||"UNDATED"); readB.textContent = displayProjectTitle(it.project); g.classList.add("on"); };
+    const hide = () => { g.classList.remove("on"); };
+    g.addEventListener("mouseenter",() => { show(); preloadCover(it.project); });
+    g.addEventListener("mouseleave",hide);
+    g.addEventListener("focus",show); g.addEventListener("blur",hide);
+    g.addEventListener("click",() => openProject(projects[it.index],"index"));
+    g.addEventListener("keydown",e => { if(e.key==="Enter"||e.key===" ") { e.preventDefault(); openProject(projects[it.index],"index"); } });
+    dots.push(g);
+  };
+  const span = Math.max(1,years[0]-first);
+  years.forEach(y => {
+    const k = years[0]-y;                                 // 0 = most recent
+    const f = 0.36 + 0.62*(k/span);
+    const d = pastSpan*f, rx = d*slope, ry = rx*tilt, cy = vy + d;
+    el("ellipse",{cx,cy,rx,ry,class:"tc-ring"});
+    txt(cx-rx-14,cy+4,String(y),"tc-year","end");
+    const list = byYear[y];
+    list.forEach((it,i) => {
+      const th = Math.PI*(i+1)/(list.length+1);
+      addRecord(it,cx+rx*Math.cos(th),cy+ry*Math.sin(th),i%2===1);
+    });
+  });
+  // undated — outside time, on the space axes
+  undated.forEach((it,i) => {
+    const t = 0.62 + 0.12*Math.floor(i/2);
+    const side = i%2 ? 1 : -1;
+    addRecord(it,cx+side*ax*t,vy-ay*t,true);
+  });
+  if(undated.length) txt(cx+ax*0.62,vy-ay*0.62+24,"UNDATED","tc-dim tc-small","middle");
+  wrap.querySelector(".tcone-stage").appendChild(svg);
+  return wrap;
+}
+
 /* SR REPORTS — every record as a folder tab in one drawer */
 const TAB_PATH = "M0 34C11 34 14 31 17 26L29 7C32 2 35 0 41 0H219C225 0 228 2 231 7L243 26C246 31 249 34 260 34";
 function folderTab(className,left,label,meta,extra="") {
@@ -2535,6 +2652,7 @@ function buildMobilePager(startPage) {
 
   const yearPane = document.createElement("section");
   yearPane.className = "m-pane m-pane-year";
+  yearPane.appendChild(buildTimeCone(window.innerWidth-44));
   buildYearList(yearPane);
 
   pager.append(labPane,srPane,yearPane);
@@ -2559,7 +2677,7 @@ function buildMobilePager(startPage) {
 function renderProjectIndex(mode="all") {
   projectSortMode = mode;
   const srDrawer = mode==="all" && window.matchMedia("(min-width:901px)").matches;
-  projectIndexPanel.classList.toggle("lab-wide",mode==="lab" || srDrawer);
+  projectIndexPanel.classList.toggle("lab-wide",mode==="lab" || srDrawer || mode==="year");
   projectIndexList.replaceChildren();
   projectIndexList.classList.remove("has-pager");
 
@@ -2676,6 +2794,7 @@ function renderProjectIndex(mode="all") {
     }
 
   } else if(mode==="year") {
+    projectIndexList.appendChild(buildTimeCone(Math.min(1840,(projectIndexList.clientWidth||window.innerWidth)-80)));
     buildYearList(projectIndexList);
 
   } else if(mode==="name") {
