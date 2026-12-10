@@ -261,14 +261,19 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lab-mood{display:none;cursor:default}
 .lab-mood:hover{background:transparent;color:#f5f5f5}
 .lab-mood .lc-k,.lab-mood .lc-num{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55)}
-.lab-mood .lc-fig svg{opacity:.75}
-.lm-sweep{transform-origin:60px 60px;animation:lmSweep 6s linear infinite}
-.lm-dot{animation:lmBlink 1.6s steps(1) infinite}
-@keyframes lmSweep{to{transform:rotate(360deg)}}
 @keyframes lmBlink{50%{opacity:0}}
-.lm-log{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:9.5px;letter-spacing:.12em;opacity:.55;font-variant-numeric:tabular-nums}
+.lab-grid .lab-mood{overflow:hidden}
+.lab-grid .lab-mood .lc-rule{margin:8px 0 6px}
+.lab-grid .lab-mood .lc-body{min-height:0}
+.lm-station{display:flex;justify-content:space-between;gap:6px;font-size:9px;letter-spacing:.1em;opacity:.55;white-space:nowrap}
+.lm-temp{margin-top:auto;font-size:clamp(28px,8.5vw,48px);line-height:.9;letter-spacing:-.05em;font-weight:400;font-variant-numeric:tabular-nums}
+.lm-sky{margin-top:4px;font-size:10.5px;opacity:.8}
+.lm-grid{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.18);font-variant-numeric:tabular-nums}
+.lm-grid i{display:block;font-style:normal;font-size:7.5px;letter-spacing:.1em;opacity:.45;margin-bottom:3px}
+.lm-grid b{font-weight:400;font-size:10.5px;white-space:nowrap}
+.lm-log{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:9.5px;letter-spacing:.12em;opacity:.55;font-variant-numeric:tabular-nums}
 .lm-log span:first-child::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:#f2e35a;vertical-align:1px;animation:lmBlink 1.6s steps(1) infinite}
-@media(prefers-reduced-motion:reduce){.lm-sweep,.lm-dot,.lm-log span:first-child::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.lm-log span:first-child::before{animation:none}}
 @media(max-width:900px){
 .lc-k,.lc-num{font-size:44px}
 .lab-grid .lab-mood{display:flex}
@@ -2057,15 +2062,18 @@ function labFigure(lab) {
 }
 
 function labBarcode(seed) {
+  let h = 2166136261;
+  for(let i=0;i<seed.length;i++) h = Math.imul(h ^ seed.charCodeAt(i),16777619);
+  const rnd = () => ((h = Math.imul(h ^ (h>>>15),2246822507) ^ Math.imul(h ^ (h>>>13),3266489909)) >>> 0) / 4294967296;
   let x = 0, bars = "";
-  for(let i=0;i<seed.length && x<196;i++) {
-    const c = seed.charCodeAt(i);
-    const w = 1+c%3, gap = 1+(c>>2)%3;
+  bars += '<rect x="0" y="0" width="2" height="28"/>'; x = 4;
+  while(x < 52) {
+    const w = [1,1,2,3][Math.floor(rnd()*4)];
     bars += '<rect x="'+x+'" y="0" width="'+w+'" height="28"/>';
-    x += w+gap;
+    x += w + 1 + Math.floor(rnd()*3);
   }
-  while(x<196) { bars += '<rect x="'+x+'" y="0" width="1" height="28"/>'; x += 3; }
-  return '<svg viewBox="0 0 200 28" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">'+bars+'</svg>';
+  bars += '<rect x="58" y="0" width="2" height="28"/>';
+  return '<svg viewBox="0 0 60 28" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">'+bars+'</svg>';
 }
 
 function buildLabColumn(lab) {
@@ -2112,8 +2120,21 @@ function buildLabColumn(lab) {
   return col;
 }
 
-/* LAB 06 slot — research-room mood tile (mobile 2×3 grid) */
+/* LAB 06 slot — Seoul observation station (mobile 2×3 grid) */
 let labMoodTimer = null;
+let seoulWx = null, seoulWxAt = 0, seoulWxPending = null;
+const WX_CODE = {0:["맑음","Clear"],1:["대체로 맑음","Mostly clear"],2:["구름 조금","Partly cloudy"],3:["흐림","Overcast"],45:["안개","Fog"],48:["안개","Fog"],51:["이슬비","Drizzle"],53:["이슬비","Drizzle"],55:["이슬비","Drizzle"],56:["어는 이슬비","Freezing drizzle"],57:["어는 이슬비","Freezing drizzle"],61:["비","Rain"],63:["비","Rain"],65:["강한 비","Heavy rain"],66:["어는 비","Freezing rain"],67:["어는 비","Freezing rain"],71:["눈","Snow"],73:["눈","Snow"],75:["많은 눈","Heavy snow"],77:["싸락눈","Snow grains"],80:["소나기","Showers"],81:["소나기","Showers"],82:["강한 소나기","Heavy showers"],85:["눈 소나기","Snow showers"],86:["눈 소나기","Snow showers"],95:["뇌우","Thunderstorm"],96:["뇌우","Thunderstorm"],99:["뇌우","Thunderstorm"]};
+function fetchSeoulWeather() {
+  if(seoulWx && Date.now()-seoulWxAt < 10*60*1000) return Promise.resolve(seoulWx);
+  if(seoulWxPending) return seoulWxPending;
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul";
+  seoulWxPending = fetch(url)
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if(d && d.current) { seoulWx = d.current; seoulWxAt = Date.now(); } return seoulWx; })
+    .catch(() => seoulWx)
+    .finally(() => { seoulWxPending = null; });
+  return seoulWxPending;
+}
 function buildLabMood() {
   const el = document.createElement("div");
   el.className = "lab-col lab-mood";
@@ -2122,19 +2143,29 @@ function buildLabMood() {
     '<span class="lc-body">'+
       '<span class="lc-head"><span class="lc-k">LAB</span><span class="lc-num">06</span></span>'+
       '<span class="lc-rule"></span>'+
-      '<span class="lc-concept lm-note"></span>'+
-      '<span class="lc-fig"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1">'+
-        '<circle cx="60" cy="60" r="38" stroke-dasharray="2 4"/>'+
-        '<circle cx="60" cy="60" r="22" opacity=".5"/>'+
-        '<line x1="60" y1="6" x2="60" y2="40"/><line x1="60" y1="80" x2="60" y2="114"/>'+
-        '<line x1="6" y1="60" x2="40" y2="60"/><line x1="80" y1="60" x2="114" y2="60"/>'+
-        '<g class="lm-sweep"><line x1="60" y1="60" x2="60" y2="22" stroke-width="1.4"/></g>'+
-        '<circle class="lm-dot" cx="74" cy="47" r="2.6" fill="currentColor" stroke="none"/>'+
-      '</svg></span>'+
-      '<span class="lm-log"><span>STANDBY</span><span class="lm-clock">--:--:--</span></span>'+
+      '<span class="lm-station"><span>SEOUL</span><span>37.57°N 126.98°E</span></span>'+
+      '<span class="lm-temp">--°</span>'+
+      '<span class="lm-sky">—</span>'+
+      '<span class="lm-grid">'+
+        '<span><i>HUMIDITY</i><b class="lm-hum">--%</b></span>'+
+        '<span><i>FEELS</i><b class="lm-feel">--°</b></span>'+
+        '<span><i>WIND</i><b class="lm-wind">-- m/s</b></span>'+
+      '</span>'+
+      '<span class="lm-log"><span>LIVE</span><span class="lm-clock">--:--:--</span></span>'+
     '</span>';
-  el.querySelector(".lm-note").textContent = tr(translated("다음 연구를 준비 중입니다","Next experiment in preparation"));
-  const clock = el.querySelector(".lm-clock");
+  const $ = sel => el.querySelector(sel);
+  const paint = w => {
+    if(!w) { $(".lm-sky").textContent = tr(translated("관측 대기 중","Awaiting data")); return; }
+    $(".lm-temp").textContent = Math.round(w.temperature_2m)+"°";
+    const code = WX_CODE[w.weather_code];
+    $(".lm-sky").textContent = code ? (language==="kr" ? code[0] : code[1]) : "—";
+    $(".lm-hum").textContent = Math.round(w.relative_humidity_2m)+"%";
+    $(".lm-feel").textContent = Math.round(w.apparent_temperature)+"°";
+    $(".lm-wind").textContent = (Math.round(w.wind_speed_10m*10)/10)+" m/s";
+  };
+  if(seoulWx) paint(seoulWx);
+  fetchSeoulWeather().then(paint);
+  const clock = $(".lm-clock");
   const tick = () => {
     if(!el.isConnected) { clearInterval(labMoodTimer); return; }
     clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Seoul"})+" KST";
