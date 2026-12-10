@@ -343,15 +343,25 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 @keyframes labGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.45)) drop-shadow(0 0 14px rgba(255,255,255,.18))}}
 .lab-col:hover .lc-fig svg,.lab-col.is-open .lc-fig svg{animation:none;filter:none}
 @media(prefers-reduced-motion:reduce){.lab-col .lc-fig svg{animation:none}}
-.wx-strip{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:44px 0 0;padding:13px 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.75);white-space:nowrap;font-variant-numeric:tabular-nums}
-.wx-strip em{font-style:normal;font-size:9px;letter-spacing:.12em;opacity:.45;margin-right:4px}
-.wx-id{display:flex;align-items:center;gap:8px;color:#f5f5f5;letter-spacing:.12em}
+.wx-strip{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(130px,1fr) auto auto auto minmax(250px,1.6fr) auto;align-items:center;gap:32px;margin:48px 0 0;padding:22px 20px;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-size:12px;letter-spacing:.05em;color:rgba(255,255,255,.8);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wx-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wx-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wx-strip em{font-style:normal;font-size:9px;letter-spacing:.14em;opacity:.45}
+.wx-id b{display:flex;align-items:center;gap:8px;font-weight:500;color:#f5f5f5;letter-spacing:.12em}
 .wx-id i{width:6px;height:6px;border-radius:50%;background:#f2e35a;animation:lmBlink 1.6s steps(1) infinite}
-.wx-city{opacity:.6;letter-spacing:.1em}
-.wx-temp{font-weight:500;font-size:13px;color:#f5f5f5}
-.wx-clock{color:#f5f5f5;letter-spacing:.1em}
-.wx-strip + .reports{margin-top:40px}
-@media(max-width:1200px){.wx-strip>span:nth-child(5){display:none}}
+.wx-city{font-size:10.5px;opacity:.55;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis}
+.wx-now{flex-direction:row;align-items:baseline;gap:10px}
+.wx-temp{font-weight:400;font-size:32px;line-height:.9;letter-spacing:-.04em;color:#f5f5f5}
+.wx-sky{font-size:12px}
+.wx-moon{flex-direction:row;align-items:center;gap:14px}
+.wx-moon-ico svg{display:block;width:34px;height:34px;color:#e9e9e9;filter:drop-shadow(0 0 6px rgba(255,255,255,.25))}
+.wx-moon-data{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;max-width:330px;font-size:11.5px}
+.wx-moon-data .wx-moon-name{flex:0 0 100%;opacity:.6}
+.wx-time{align-items:flex-end}
+.wx-clock{color:#f5f5f5;font-size:15px;letter-spacing:.08em}
+.wx-strip + .reports{margin-top:44px}
+@media(max-width:1400px){.wx-strip{grid-template-columns:minmax(180px,1.4fr) minmax(120px,1fr) auto auto minmax(230px,1.6fr) auto;gap:24px}.wx-strip>.wx-col:nth-of-type(4){display:none}}
+@media(max-width:1100px){.wx-strip>.wx-col:nth-of-type(5){display:none}.wx-strip{grid-template-columns:minmax(160px,1.4fr) auto auto minmax(220px,1.6fr) auto}}
 @media(max-width:900px){.wx-strip{display:none}}
 .reports.is-solo{margin-top:8px}
 .reports{margin:56px 0 90px;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-feature-settings:"tnum"}
@@ -2156,7 +2166,7 @@ const WX_CODE = {0:["맑음","Clear"],1:["대체로 맑음","Mostly clear"],2:["
 function fetchCityWeather() {
   if(cityWx && Date.now()-cityWxAt < 10*60*1000) return Promise.resolve(cityWx);
   if(cityWxPending) return cityWxPending;
-  const url = "https://api.open-meteo.com/v1/forecast?latitude="+wxCity[1]+"&longitude="+wxCity[2]+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto";
+  const url = "https://api.open-meteo.com/v1/forecast?latitude="+wxCity[1]+"&longitude="+wxCity[2]+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&wind_speed_unit=ms&timezone=auto";
   cityWxPending = fetch(url)
     .then(r => r.ok ? r.json() : null)
     .then(d => { if(d && d.current) { cityWx = d.current; cityWxAt = Date.now(); } return cityWx; })
@@ -2207,27 +2217,130 @@ function buildLabMood() {
   return el;
 }
 
-/* LAB 06 — one-line observation log above SR REPORTS (desktop) */
+/* LAB 06 — observation log above SR REPORTS (desktop) */
 let wxStripTimer = null;
 function cityClock() {
   const d = new Date();
   const tz = (new Intl.DateTimeFormat("en-US",{timeZone:wxCity[3],timeZoneName:"short"}).formatToParts(d).find(p=>p.type==="timeZoneName")||{value:""}).value;
   return d.toLocaleTimeString("en-GB",{hour12:false,timeZone:wxCity[3]})+" "+tz;
 }
+let sunCalcPromise = null;
+function loadSunCalc() {
+  if(window.SunCalc) return Promise.resolve(window.SunCalc);
+  if(!sunCalcPromise) sunCalcPromise = new Promise(res => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js";
+    sc.onload = () => res(window.SunCalc||null);
+    sc.onerror = () => res(null);
+    document.head.appendChild(sc);
+  });
+  return sunCalcPromise;
+}
+function moonInfo(SC) {
+  const now = new Date();
+  const SYN = 29.530588853, NEW = Date.UTC(2000,0,6,18,14);
+  let phase, fraction;
+  if(SC) { const m = SC.getMoonIllumination(now); phase = m.phase; fraction = m.fraction; }
+  else { phase = (((now-NEW)/864e5)%SYN+SYN)%SYN/SYN; fraction = (1-Math.cos(2*Math.PI*phase))/2; }
+  const daysToFull = Math.round((((0.5-phase)+1)%1)*SYN);
+  let set = null;
+  if(SC) {
+    for(let k=0;k<2 && !set;k++) {
+      const t = SC.getMoonTimes(new Date(now.getTime()+k*864e5),wxCity[1],wxCity[2]);
+      if(t.set && t.set>now) set = t.set;
+    }
+  }
+  const names = [[0.03,"NEW MOON"],[0.22,"WAXING CRESCENT"],[0.28,"FIRST QUARTER"],[0.47,"WAXING GIBBOUS"],[0.53,"FULL MOON"],[0.72,"WANING GIBBOUS"],[0.78,"LAST QUARTER"],[0.97,"WANING CRESCENT"],[1.01,"NEW MOON"]];
+  const name = names.find(n => phase<n[0])[1];
+  return {phase,fraction,daysToFull,set,name};
+}
+function moonSVG(phase) {
+  const r = 11, c = 12;
+  const waxing = phase < 0.5;
+  const k = (1-Math.cos(2*Math.PI*phase))/2;
+  const rx = Math.abs(Math.cos(2*Math.PI*phase))*r;
+  const crescent = k < 0.5;
+  const outer = waxing ? 1 : 0;
+  const term = crescent ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+  const lit = k < 0.02 ? "" : '<path d="M'+c+' '+(c-r)+' A'+r+' '+r+' 0 0 '+outer+' '+c+' '+(c+r)+' A'+rx.toFixed(2)+' '+r+' 0 0 '+term+' '+c+' '+(c-r)+'Z" fill="currentColor"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".3"/>'+lit+'</svg>';
+}
+function wxKind(code,isDay) {
+  if(code>=95) return "storm";
+  if((code>=71 && code<=77) || code===85 || code===86) return "snow";
+  if((code>=51 && code<=67) || (code>=80 && code<=82)) return code<=57 ? "drizzle" : "rain";
+  if(code===45 || code===48) return "fog";
+  if(code===2 || code===3) return "cloud";
+  return isDay ? "clear" : "night";
+}
+function startWxCanvas(canvas,kind,host) {
+  const ctx = canvas.getContext("2d");
+  if(!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let w=0,h=0,dpr=Math.min(2,window.devicePixelRatio||1);
+  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w*dpr; canvas.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); };
+  size();
+  const n = {drizzle:70,rain:120,storm:150,snow:60,fog:6,cloud:5,clear:1,night:40}[kind]||0;
+  const P = Array.from({length:n},() => ({x:Math.random(),y:Math.random(),v:Math.random(),s:Math.random()}));
+  let seeded = false;
+  const seed = () => { P.forEach(p => { p.x = Math.random()*w; p.y = Math.random()*h; }); seeded = true; };
+  let flash = 0, t0 = performance.now();
+  const frame = now => {
+    if(!host.isConnected) return;
+    const t = (now-t0)/1000;
+    if(canvas.clientWidth!==w || canvas.clientHeight!==h) { size(); seed(); }
+    if(!seeded && w) seed();
+    ctx.clearRect(0,0,w,h);
+    if(kind==="drizzle" || kind==="rain" || kind==="storm") {
+      const len = kind==="drizzle" ? 6 : 11, sp = kind==="drizzle" ? 90 : 220;
+      ctx.strokeStyle = "rgba(255,255,255,"+(kind==="drizzle"?.22:.28)+")"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      P.forEach(p => { p.y += (sp*(0.6+p.v*0.6))/60; p.x -= 0.6; if(p.y>h) { p.y=-len; p.x=Math.random()*w; } if(p.x<0) p.x=w;
+        ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+len*0.18,p.y-len); });
+      ctx.stroke();
+      if(kind==="storm") { if(Math.random()<0.004) flash=1; if(flash>0) { ctx.fillStyle="rgba(255,255,255,"+(flash*0.12)+")"; ctx.fillRect(0,0,w,h); flash-=0.06; } }
+    } else if(kind==="snow") {
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      P.forEach(p => { p.y += 0.25+p.v*0.45; p.x += Math.sin(t*1.2+p.s*6)*0.35; if(p.y>h) { p.y=-2; p.x=Math.random()*w; }
+        ctx.beginPath(); ctx.arc(p.x,p.y,0.8+p.s*1.2,0,Math.PI*2); ctx.fill(); });
+    } else if(kind==="cloud" || kind==="fog") {
+      P.forEach((p,i) => { const x = ((p.x + t*(6+p.v*8)) % (w+300)) - 150, y = h*(0.2+0.6*p.s);
+        const g = ctx.createRadialGradient(x,y,0,x,y,120+p.v*80);
+        g.addColorStop(0,"rgba(255,255,255,"+(kind==="fog"?.07:.05)+")"); g.addColorStop(1,"rgba(255,255,255,0)");
+        ctx.fillStyle = g; ctx.fillRect(x-220,y-220,440,440); });
+    } else if(kind==="clear") {
+      const x = w*0.72, y = h*0.5, r = 90+Math.sin(t*0.8)*12;
+      const g = ctx.createRadialGradient(x,y,0,x,y,r*2.2);
+      g.addColorStop(0,"rgba(242,227,90,.10)"); g.addColorStop(1,"rgba(242,227,90,0)");
+      ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+    } else if(kind==="night") {
+      P.forEach(p => { const a = 0.15+0.45*Math.abs(Math.sin(t*(0.4+p.v)+p.s*9));
+        ctx.fillStyle = "rgba(255,255,255,"+a.toFixed(2)+")"; ctx.fillRect(p.x,p.y,1,1); });
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 function buildWxStrip() {
   const el = document.createElement("div");
   el.className = "wx-strip";
   el.setAttribute("aria-hidden","true");
   el.innerHTML =
-    '<span class="wx-id"><i></i>LAB 06 · STANDBY</span>'+
-    '<span class="wx-city"></span>'+
-    '<span class="wx-now"><b class="wx-temp">--°</b> <span class="wx-sky">—</span></span>'+
-    '<span><em>HUMIDITY</em> <span class="wx-hum">--%</span></span>'+
-    '<span><em>FEELS</em> <span class="wx-feel">--°</span></span>'+
-    '<span><em>WIND</em> <span class="wx-wind">-- m/s</span></span>'+
-    '<span class="wx-clock">--:--:--</span>';
+    '<canvas class="wx-fx"></canvas>'+
+    '<span class="wx-col wx-id"><b><i></i>LAB 06 · STANDBY</b><span class="wx-city"></span></span>'+
+    '<span class="wx-col wx-now"><b class="wx-temp">--°</b><span class="wx-sky">—</span></span>'+
+    '<span class="wx-col"><em>HUMIDITY</em><span class="wx-hum">--%</span></span>'+
+    '<span class="wx-col"><em>FEELS</em><span class="wx-feel">--°</span></span>'+
+    '<span class="wx-col"><em>WIND</em><span class="wx-wind">-- m/s</span></span>'+
+    '<span class="wx-col wx-moon"><span class="wx-moon-ico"></span><span class="wx-moon-data">'+
+      '<em class="wx-moon-name">MOON</em>'+
+      '<span><em>ILLUM.</em> <span class="wx-illum">--%</span></span>'+
+      '<span><em>MOONSET</em> <span class="wx-mset">--:--</span></span>'+
+      '<span><em>FULL MOON</em> <span class="wx-full">--</span></span>'+
+    '</span></span>'+
+    '<span class="wx-col wx-time"><em>LOCAL TIME</em><span class="wx-clock">--:--:--</span></span>';
   const $ = sel => el.querySelector(sel);
   $(".wx-city").textContent = wxCity[0]+"  "+fmtCoord(wxCity[1],"N","S")+" "+fmtCoord(wxCity[2],"E","W");
+  let fxStarted = false;
   const paint = w => {
     if(!w) { $(".wx-sky").textContent = tr(translated("관측 대기 중","Awaiting data")); return; }
     $(".wx-temp").textContent = Math.round(w.temperature_2m)+"°";
@@ -2236,7 +2349,18 @@ function buildWxStrip() {
     $(".wx-hum").textContent = Math.round(w.relative_humidity_2m)+"%";
     $(".wx-feel").textContent = Math.round(w.apparent_temperature)+"°";
     $(".wx-wind").textContent = (Math.round(w.wind_speed_10m*10)/10)+" m/s";
+    if(!fxStarted) { fxStarted = true; const kind = wxKind(w.weather_code,w.is_day); el.dataset.wx = kind; startWxCanvas($(".wx-fx"),kind,el); }
   };
+  const paintMoon = SC => {
+    const m = moonInfo(SC);
+    $(".wx-moon-ico").innerHTML = moonSVG(m.phase);
+    $(".wx-moon-name").textContent = m.name;
+    $(".wx-illum").textContent = Math.round(m.fraction*100)+"%";
+    $(".wx-mset").textContent = m.set ? m.set.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:wxCity[3]}) : "—";
+    $(".wx-full").textContent = m.daysToFull===0 ? "TODAY" : m.daysToFull+(m.daysToFull===1?" DAY":" DAYS");
+  };
+  paintMoon(window.SunCalc||null);
+  loadSunCalc().then(SC => { if(SC && el.isConnected) paintMoon(SC); });
   if(cityWx) paint(cityWx);
   fetchCityWeather().then(paint);
   const clock = $(".wx-clock");
