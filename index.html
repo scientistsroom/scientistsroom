@@ -296,6 +296,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 }
 #projectsHome{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;transition:opacity .2s}
 #projectsHome:hover{opacity:.5}
+.reports.is-solo{margin-top:8px}
 .reports{margin:56px 0 90px;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-feature-settings:"tnum"}
 .reports-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18)}
 .reports-title{font-family:Arial,"Pretendard Variable",sans-serif;font-size:clamp(40px,5vw,86px);line-height:.8;letter-spacing:-.05em;color:#f5f5f5}
@@ -913,7 +914,8 @@ const projects = [
   images:[
     "images/amax-homepage-01.jpg",
     "images/amax-homepage-02.jpg",
-    "images/amax-homepage-03.jpg"
+    "images/amax-homepage-03.jpg",
+    "images/amax-homepage-04.jpg"
   ],
   link:"https://amaxart.imweb.me/",
   lat:40,lng:-10
@@ -2092,33 +2094,50 @@ function folderTab(className,left,label,meta,extra="") {
   return tab;
 }
 
-function buildReportsDrawer() {
+function buildReportsDrawer(order="lab") {
   const wrap = document.createElement("section");
   wrap.className = "reports";
   wrap.innerHTML =
-    '<div class="reports-head"><span class="reports-title">SR REPORTS</span><span class="reports-meta"><span>FILED BY LAB</span><span><b>'+String(projects.length).padStart(3,"0")+'</b> RECORDS · '+Object.keys(LABS).length+' LABS</span></span></div>'+
+    '<div class="reports-head"><span class="reports-title">SR REPORTS</span><span class="reports-meta"><span>'+(order==="sr" ? "FILED BY SR NUMBER" : "FILED BY LAB")+'</span><span><b>'+String(projects.length).padStart(3,"0")+'</b> RECORDS · '+Object.keys(LABS).length+' LABS</span></span></div>'+
     '<div class="reports-drawer"><div class="reports-stack"></div></div>'+
     '<div class="reports-front"><span class="reports-label">scientists[room] <i>research files</i> SR‑001 — SR‑'+String(projects.length).padStart(3,"0")+'</span></div>';
   const stack = wrap.querySelector(".reports-stack");
   const dividerPos = ["10%","68%","16%","66%","4%"];
   let row = 0;
 
-  Object.keys(LABS).forEach((lab,li) => {
-    const items = projects
-      .map((project,index) => ({project,index}))
-      .filter(item => item.project.lab===lab);
+  const all = projects.map((project,index) => ({project,index}));
+  const srNum = p => parseInt(String(p.number).replace(/\D/g,""),10)||0;
+  const groups = order==="sr"
+    ? (() => {
+        const sorted = all.slice().sort((a,b) => srNum(a.project)-srNum(b.project));
+        const out = [];
+        for(let i=0;i<sorted.length;i+=5) out.push({key:null,items:sorted.slice(i,i+5)});
+        return out;
+      })()
+    : Object.keys(LABS).map(lab => ({key:lab,items:all.filter(item => item.project.lab===lab)}));
+
+  groups.forEach(({key:lab,items},li) => {
     if(!items.length) return;
 
     const divider = document.createElement("div");
     divider.className = "rp-row is-lab";
     divider.style.zIndex = ++row;
-    const dTab = folderTab("rp-lab",dividerPos[li%dividerPos.length],"LAB "+lab,String(items.length).padStart(3,"0"));
-    dTab.title = LABS[lab];
-    dTab.addEventListener("click",() => {
-      selectedLab = lab;
-      renderProjectIndex("lab");
-      projectIndexList.scrollTop = 0;
-    });
+    let dTab;
+    if(lab) {
+      dTab = folderTab("rp-lab",dividerPos[li%dividerPos.length],"LAB "+lab,String(items.length).padStart(3,"0"));
+      dTab.title = LABS[lab];
+      dTab.addEventListener("click",() => {
+        selectedLab = lab;
+        renderProjectIndex("lab");
+        projectIndexList.scrollTop = 0;
+      });
+    } else {
+      const from = String(srNum(items[0].project)).padStart(3,"0");
+      const to = String(srNum(items[items.length-1].project)).padStart(3,"0");
+      dTab = folderTab("rp-lab",dividerPos[li%dividerPos.length],"SR "+from,"→ "+to);
+      dTab.tabIndex = -1;
+      dTab.style.cursor = "default";
+    }
     divider.appendChild(dTab);
     stack.appendChild(divider);
 
@@ -2146,8 +2165,16 @@ function buildReportsDrawer() {
 
 function renderProjectIndex(mode="all") {
   projectSortMode = mode;
-  projectIndexPanel.classList.toggle("lab-wide",mode==="lab");
+  const srDrawer = mode==="all" && window.matchMedia("(min-width:901px)").matches;
+  projectIndexPanel.classList.toggle("lab-wide",mode==="lab" || srDrawer);
   projectIndexList.replaceChildren();
+
+  if(srDrawer) {
+    const drawer = buildReportsDrawer("sr");
+    drawer.classList.add("is-solo");
+    projectIndexList.appendChild(drawer);
+    return;
+  }
 
   const indexed = projects.map((project,index) => ({
     project,index
