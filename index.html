@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -7,12 +6,13 @@
 <title>Scientistsroom - KIM MIN U</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Scientistsroom - KIM MIN U">
-<meta property="og:image" content="https://scientistsroom.github.io/scientistsroom/images/og-image.jpg">
-<meta property="og:url" content="https://scientistsroom.github.io/scientistsroom/">
+<meta property="og:image" content="https://scientistsroom.cloud/images/og-image.jpg">
+<meta property="og:url" content="https://scientistsroom.cloud/">
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#050505;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#050505;color:#f5f5f5;font-family:Arial,"Pretendard Variable",Pretendard,Helvetica,sans-serif}
 button,a{font:inherit}
 button{color:inherit}
 button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
@@ -225,6 +225,50 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .about-scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #projectPanel{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 }
+.lab-back{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;transition:color .2s}
+.lab-back:hover{color:#fff}
+.lab-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;width:100%;padding:16px 0 18px;border:0;background:none;color:#fff;text-align:left;cursor:pointer;transition:opacity .25s}
+.lab-row:first-child{padding-top:30px}
+.project-index-scroll:has(.lab-row:hover) .lab-row:not(:hover){opacity:.32}
+.lab-name,.lab-num{font-size:clamp(38px,5.4vw,74px);line-height:.88;letter-spacing:-.045em;font-weight:500;white-space:nowrap}
+.lab-name{overflow:hidden;text-overflow:ellipsis}
+.lab-num{text-align:right}
+.lab-meta{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;margin-top:12px;font-size:9.5px;line-height:1.5;letter-spacing:.02em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.lab-concept{max-width:380px;text-transform:none;word-break:keep-all}
+.lab-info{white-space:nowrap;text-align:right}
+.lab-caption{display:flex;justify-content:space-between;gap:20px;padding:20px 0 0;font-size:9.5px;letter-spacing:.06em;color:rgba(255,255,255,.4)}
+.lab-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:max(620px,calc(100dvh - 214px - 92px));margin:16px 0 28px;border-left:1px solid rgba(255,255,255,.16)}
+.lab-col{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0;padding:0;border:0;border-right:1px solid rgba(255,255,255,.16);background:transparent;color:#f5f5f5;text-align:left;cursor:pointer;transition:background .35s,color .35s}
+.lab-col:hover,.lab-col:focus-visible{background:#f5f5f5;color:#050505;outline:none}
+.lc-name{writing-mode:vertical-rl;transform:rotate(180deg);align-self:stretch;padding:18px 10px 18px 0;margin-left:14px;font-size:clamp(44px,4.4vw,84px);line-height:.82;letter-spacing:-.04em;font-weight:500;white-space:nowrap;overflow:hidden;text-align:left}
+.lc-body{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 16px 16px 12px;border-left:1px solid currentColor;border-left-color:rgba(127,127,127,.35)}
+.lc-head{display:flex;justify-content:space-between;align-items:flex-start}
+.lc-k{font-size:10px;letter-spacing:.08em}
+.lc-num{font-size:clamp(48px,5vw,92px);line-height:.8;letter-spacing:-.05em;font-weight:500}
+.lc-rule{display:block;height:1px;background:currentColor;opacity:.35;margin:14px 0 10px}
+.lc-unit{font-size:9.5px;letter-spacing:.1em;margin-bottom:8px}
+.lc-concept{font-size:11px;line-height:1.6;opacity:.6;word-break:keep-all}
+.lc-spec{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.04em}
+.lc-spec i{display:block;font-style:normal;font-size:8.5px;opacity:.45;margin-bottom:2px}
+.lc-spec b{font-weight:400;white-space:nowrap}
+.lc-fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 0}
+.lc-fig svg{width:100%;height:100%;max-height:150px}
+.lc-cut{position:relative;display:block;margin:4px -16px 14px -12px;border-top:1px dashed currentColor;opacity:.45}
+.lc-code{display:block;height:28px}
+.lc-code svg{display:block;width:100%;height:100%}
+.lc-files{min-height:3em;margin-top:8px;font-size:8.5px;line-height:1.5;letter-spacing:.04em;opacity:.55}
+@media(max-width:900px){
+.lab-grid{display:flex;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;border-left:0;gap:0}
+.lab-col{flex:0 0 82vw;height:560px;scroll-snap-align:start;border-left:1px solid rgba(255,255,255,.16)}
+.lc-name{font-size:52px}
+.lab-caption span:nth-child(2){display:none}
+}
+#projectIndexPanel.lab-wide{width:100vw}
+.lab-head{position:relative;padding:28px 0 26px;border-bottom:1px solid rgba(255,255,255,.12);min-height:300px;display:flex;flex-direction:column}
+.lab-head-title{font-size:clamp(48px,7vw,96px);line-height:.86;letter-spacing:-.05em;font-weight:500;text-align:right;white-space:pre}
+.lab-head-concept{max-width:300px;margin-top:auto;padding-top:40px;font-size:11px;line-height:1.7;color:rgba(255,255,255,.6);word-break:keep-all}
+.lab-head-info{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:40px;margin-top:18px;font-size:8.5px;line-height:1.35;letter-spacing:.03em;color:rgba(255,255,255,.55)}
+@media(max-width:900px){.lab-head{min-height:240px}.lab-head-info{gap:22px}.lab-name,.lab-num{font-size:30px}.lab-head-title{font-size:52px}}
 </style>
 </head>
 
@@ -329,7 +373,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 <div class="project-index-meta">
 <div class="project-count" id="projectCount"></div>
 <div class="project-sort">
-<button class="project-sort-button active" data-sort="all" type="button">ALL</button>
+<button class="project-sort-button active" data-sort="lab" type="button">LAB</button>
+<button class="project-sort-button" data-sort="all" type="button">SR</button>
 <button class="project-sort-button" data-sort="year" type="button">YEAR</button>
 <button class="project-sort-button" data-sort="name" type="button">NAME</button>
 </div>
@@ -434,10 +479,49 @@ const tr = value =>
     ? value
     : (value?.[language] || value?.kr || "");
 
+/* LABS */
+const LABS = {"01": "BRANDING", "02": "EDITORIAL", "03": "PACKAGE", "04": "WEBSITE", "05": "SPACE & PHOTO"};
+const LAB_INFO = {
+  "01":{name:"Branding",concept:translated("정체성에 관한 연구 — 이름과 형태가 만나 하나의 성격이 되는 과정을 탐구합니다.","Research on Identity — how a name and a form become a single character.")},
+  "02":{name:"Editorial",concept:translated("기록에 관한 연구 — 정보와 지식을 읽히는 구조로 옮기는 방법을 탐구합니다.","Research on Record — turning information and knowledge into readable structures.")},
+  "03":{name:"Package",concept:translated("물성에 관한 연구 — 손에 쥐고 여는 순간의 경험을 설계합니다.","Research on Touch — designing the moment an object is held and opened.")},
+  "04":{name:"Website",concept:translated("흐름에 관한 연구 — 화면 속에서 길을 찾고 머무는 방식을 탐구합니다.","Research on Flow — how people find their way and linger on a screen.")},
+  "05":{name:"Space & Photo",concept:translated("시선에 관한 연구 — 공간과 사물을 바라보는 각도를 기록합니다.","Research on Gaze — recording the angles from which spaces and objects are seen.")}
+};
+const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project.lab] : "";
+
 /* MAIN PROJECTS */
 const projects = [
 {
-  number:"01",
+  number:"SR-001",
+  lab:"02",
+  title:"Langmuir",
+  year:"2022",
+  category:"COVER ARTWORK",
+  description:translated(
+    "미국화학회 ACS 학술지 Langmuir 논문 표지 제작 및 그래픽 디자인을 진행하였습니다.",
+    "Created cover artwork and graphic design for Langmuir, a scientific journal published by the American Chemical Society (ACS)."
+  ),
+  images:["images/langmuir-01.jpg"],
+  link:"https://www.fnnews.com/news/202302011635428474",
+  lat:45,lng:-72
+},
+{
+  number:"SR-002",
+  lab:"01",
+  title:translated("꿈꾸는 고양이","Dream Cat Shelter"),
+  year:"2023",
+  category:"BRANDING",
+  description:translated(
+    "꿈꾸는고냥이는 시동물보호소와 부상, 학대, 유기된 동물들을 지속적으로 홍보하고 입양을 독려함으로써 조금 더 나은 삶을 살게 하기 위해 노력하는 고양이 입양센터입니다.\n\n브랜딩을 진행하여 팔로워 2.3K를 달성하였습니다.",
+    "Dream Cat Shelter is a cat adoption center that supports animals affected by injury, abuse, or abandonment. It promotes shelter animals and encourages adoption to help them find better lives.\n\nI developed its branding, helping the account reach 2.3K followers."
+  ),
+  images:["images/dream-cat.jpg"],
+  lat:-5,lng:126
+},
+{
+  number:"SR-003",
+  lab:"01",
   title:"Orv",
   year:"2024",
   category:"BRANDING",
@@ -454,7 +538,8 @@ const projects = [
   lat:48,lng:125
 },
 {
-  number:"02",
+  number:"SR-004",
+  lab:"03",
   title:"Advent Calendar",
   year:"2024",
   category:"PACKAGE",
@@ -469,64 +554,8 @@ const projects = [
   lat:23,lng:145
 },
 {
-  number:"03",
-  title:translated("꿈꾸는 고양이","Dream Cat Shelter"),
-  year:"2023",
-  category:"BRANDING",
-  description:translated(
-    "꿈꾸는고냥이는 시동물보호소와 부상, 학대, 유기된 동물들을 지속적으로 홍보하고 입양을 독려함으로써 조금 더 나은 삶을 살게 하기 위해 노력하는 고양이 입양센터입니다.\n\n브랜딩을 진행하여 팔로워 2.3K를 달성하였습니다.",
-    "Dream Cat Shelter is a cat adoption center that supports animals affected by injury, abuse, or abandonment. It promotes shelter animals and encourages adoption to help them find better lives.\n\nI developed its branding, helping the account reach 2.3K followers."
-  ),
-  images:["images/dream-cat.jpg"],
-  lat:-5,lng:126
-},
-{
-  number:"04",
-  title:"Logo",
-  year:"",
-  category:"BRANDING",
-  description:"Too many LOGO !",
-  images:["images/logo-01.jpg"],
-  lat:-34,lng:148
-},
-{
-  number:"05",
-  title:translated("학교종합안전연구소","Ministry of Education Report"),
-  year:"2025",
-  category:"EDITORIAL",
-  description:translated(
-    "교육부 인문사회연구소 지원사업 선정 실적 및 연구계획서 제작하였습니다.",
-    "Designed the report on selected achievements and a research proposal for a Ministry of Education-funded humanities and social sciences research institute program."
-  ),
-  images:["images/ministry of education report-01.jpg"],
-  lat:53,lng:57
-},
-{
-  number:"06",
-  title:"Poster",
-  year:"",
-  category:"EDITORIAL",
-  description:"",
-  images:[
-    {
-      src:"images/poster-01.jpg",
-      description:translated(
-        "3D Poster 작업프로세스",
-        "3D poster design process"
-      )
-    },
-    {
-      src:"images/poster-02.jpg",
-      description:translated(
-        "광주읍성 : 사라진기억 / 광주펫쇼 / 크리스마스 행사 / 전국 합창 경연대회 / ACC 뉴비스테이지 / 겨울특강 포스터 제작",
-        "Poster designs for Gwangju Fortress: Lost Memories / Gwangju Pet Show / Christmas event / National Choir Competition / ACC New Stage / Winter Special Program"
-      )
-    }
-  ],
-  lat:25,lng:67
-},
-{
-  number:"07",
+  number:"SR-005",
+  lab:"04",
   title:"Wandy",
   year:"2024",
   category:"UX / UI",
@@ -547,20 +576,56 @@ const projects = [
   lat:-40,lng:30
 },
 {
-  number:"08",
-  title:"Langmuir",
-  year:"2022",
-  category:"COVER ARTWORK",
+  number:"SR-006",
+  lab:"02",
+  title:translated("임종희 경찰형사법 파이널 모의고사","Im Jonghee Police Criminal Law Final Mock Exams"),
+  year:"2024–2026",
+  category:"EDITORIAL / PUBLISHING",
   description:translated(
-    "미국화학회 ACS 학술지 Langmuir 논문 표지 제작 및 그래픽 디자인을 진행하였습니다.",
-    "Created cover artwork and graphic design for Langmuir, a scientific journal published by the American Chemical Society (ACS)."
+    "임종희 경찰형사법 파이널 모의고사 시즌 1부터 시즌 5까지, 총 5종의 표지와 내지 편집디자인을 총괄하였습니다.\n\n시즌 1·2 지식과감성 / 시즌 3·4·5 선샤인유니북스",
+    "Led the cover and interior editorial design for all five seasons of the Im Jonghee Police Criminal Law Final Mock Exam series.\n\nSeasons 1–2 published by Jisikgwagamseong / Seasons 3–5 by Sunshine Uni Books"
   ),
-  images:["images/langmuir-01.jpg"],
-  link:"https://www.fnnews.com/news/202302011635428474",
-  lat:45,lng:-72
+  images:[
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791139219234.jpg",
+      description:translated("파이널 모의고사 시즌 1 총7회 · 지식과감성 · 2024.06","Final Mock Exams Season 1 \u00b7 2024.06")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791139223996.jpg",
+      description:translated("파이널 모의고사 시즌 2 총6회 · 지식과감성 · 2025.01","Final Mock Exams Season 2 \u00b7 2025.01")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301207.jpg",
+      description:translated("파이널 모의고사 시즌 3 · 선샤인유니북스 · 2025.06","Final Mock Exams Season 3 \u00b7 2025.06")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301238.jpg",
+      description:translated("파이널 모의고사 시즌 4 총7회 · 선샤인유니북스 · 2025.12","Final Mock Exams Season 4 \u00b7 2025.12")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199940819.jpg",
+      description:translated("파이널 모의고사 시즌 5 총5회 · 선샤인유니북스 · 2026.06","Final Mock Exams Season 5 \u00b7 2026.06")
+    }
+  ],
+  link:"https://sunshineunibooks.store/books",
+  lat:10,lng:95
 },
 {
-  number:"09",
+  number:"SR-007",
+  lab:"02",
+  title:translated("학교종합안전연구소","Ministry of Education Report"),
+  year:"2025",
+  category:"EDITORIAL",
+  description:translated(
+    "교육부 인문사회연구소 지원사업 선정 실적 및 연구계획서 제작하였습니다.",
+    "Designed the report on selected achievements and a research proposal for a Ministry of Education-funded humanities and social sciences research institute program."
+  ),
+  images:["images/ministry of education report-01.jpg"],
+  lat:53,lng:57
+},
+{
+  number:"SR-008",
+  lab:"02",
   title:translated("교육청","Office of Education"),
   year:"2025",
   category:"PM SAFETY EDUCATION",
@@ -573,32 +638,59 @@ const projects = [
   lat:18,lng:-52
 },
 {
-  number:"10",
-  title:translated("동국대학교","Dongguk University"),
-  year:"2026",
+  number:"SR-009",
+  lab:"02",
+  title:translated("서정표 경찰학 시리즈","Seo Jeongpyo Police Studies Series"),
+  year:"2025–2026",
   category:"EDITORIAL / PUBLISHING",
   description:translated(
-    "『안전한 통학로 만들기』, 『학교안전의 이론적 탐색과 실천』의 표지 및 내지 디자인을 진행하였습니다.\n\n내지 교정과 편집을 비롯해 ISBN 등록부터 최종 출판까지 도서 제작의 전 과정을 함께 수행하였습니다.",
-    "Designed the covers and interior layouts for Making Safe Routes to School and Theoretical Exploration and Practice of School Safety.\n\nWorked across the publishing process, from proofreading and editorial layout to ISBN registration and final publication."
+    "서정표 경찰학 요기오, 단원별 기출문제집(총론·각론), 동형모의고사, 예상문제풀이 등 9종의 표지와 내지 편집디자인을 총괄하였습니다.\n\n2026·2027년판 / 선샤인유니북스",
+    "Led the cover and interior editorial design for nine titles in the Seo Jeongpyo Police Studies series, including summary books, past-exam collections, mock exams, and practice question books.\n\n2026 and 2027 editions / Sunshine Uni Books"
   ),
-  images:["images/dongguk university-01.jpg"],
-  lat:-13,lng:-67
+  images:[
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301283.jpg",
+      description:translated("2026 요기오: 요약 기출 오엑스 · 2025.09","2026 Summary OX \u00b7 2025.09")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301276.jpg",
+      description:translated("2026 단원별 기출문제집 1: 총론 · 2025.11","2026 Past Exams 1 \u00b7 2025.11")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301290.jpg",
+      description:translated("2026 단원별 기출문제집 2: 각론 · 2025.12","2026 Past Exams 2 \u00b7 2025.12")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301252.jpg",
+      description:translated("2026 동형모의고사 12회 · 2026.01","2026 Mock Exams (12) \u00b7 2026.01")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301245.jpg",
+      description:translated("2026 예상문제풀이 · 2026.01","2026 Practice Questions \u00b7 2026.01")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301269.jpg",
+      description:translated("2026 2차 시험대비 예상문제풀이 · 2026.06","2026 2nd Round Practice Questions \u00b7 2026.06")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199940802.jpg",
+      description:translated("2026 2차 대비 동형모의고사 10회 · 2026.06","2026 2nd Round Mock Exams (10) \u00b7 2026.06")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199940826.jpg",
+      description:translated("2027 요기오: 요약 기출 오엑스 · 2026.09","2027 Summary OX \u00b7 2026.09")
+    },
+    {
+      src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199940833.jpg",
+      description:translated("2027 기출문제집 · 2026.10","2027 Past Exams \u00b7 2026.10")
+    }
+  ],
+  link:"https://sunshineunibooks.store/books",
+  lat:-55,lng:100
 },
 {
-  number:"11",
-  title:translated("홍익대학교","Hongik University"),
-  year:"2026",
-  category:"HOMEPAGE",
-  description:translated(
-    "홍익대학교 온라인커뮤니케이션실 부편집장으로 뉴스 콘텐츠 제작 및 홈페이지 관리를 진행하였습니다.",
-    "As Deputy Editor in the Office of Online Communication at Hongik University, I produced news content and managed the university website."
-  ),
-  images:["images/hongik university-01.jpg"],
-  link:"https://www.hongik.ac.kr/kr/index.do",
-  lat:-42,lng:-40
-},
-{
-  number:"12",
+  number:"SR-010",
+  lab:"05",
   title:"spacehaeso : 조용한 형상들의 엄습",
   year:"2025",
   category:"PHOTO",
@@ -617,19 +709,8 @@ const projects = [
   lat:57,lng:-143
 },
 {
-  number:"13",
-  title:"LIG D&A 50th Anniversary",
-  year:"2026",
-  category:"PACKAGE / GRAPHIC DESIGN",
-  description:translated(
-    "LIG 디펜스&에어로스페이스의 창립 50주년을 기념하여 VIP를 위한 소서세트 패키지 디자인을 진행하였습니다.\n\n50주년의 상징성과 브랜드 이미지를 담아 패키지 / 컵 / 소서 / 티 패키지까지 전체적인 디자인을 통일감 있게 구성하였습니다.",
-    "Designed a VIP saucer-set package to commemorate the 50th anniversary of LIG Defense & Aerospace.\n\nDeveloped a cohesive design across the outer packaging, cup, saucer, and tea package, reflecting the anniversary and brand identity."
-  ),
-  images:["images/LIG D&A-01.jpg"],
-  lat:5,lng:-125
-},
-{
-  number:"14",
+  number:"SR-011",
+  lab:"05",
   title:"LG KES AI Gallery",
   year:"2025",
   category:"EXHIBITION / GRAPHIC DESIGN",
@@ -641,7 +722,48 @@ const projects = [
   lat:32,lng:-105
 },
 {
-  number:"15",
+  number:"SR-012",
+  lab:"02",
+  title:translated("동국대학교","Dongguk University"),
+  year:"2026",
+  category:"EDITORIAL / PUBLISHING",
+  description:translated(
+    "『안전한 통학로 만들기』, 『학교안전의 이론적 탐색과 실천』의 표지 및 내지 디자인을 진행하였습니다.\n\n내지 교정과 편집을 비롯해 ISBN 등록부터 최종 출판까지 도서 제작의 전 과정을 함께 수행하였습니다.",
+    "Designed the covers and interior layouts for Making Safe Routes to School and Theoretical Exploration and Practice of School Safety.\n\nWorked across the publishing process, from proofreading and editorial layout to ISBN registration and final publication."
+  ),
+  images:["images/dongguk university-01.jpg"],
+  lat:-13,lng:-67
+},
+{
+  number:"SR-013",
+  lab:"04",
+  title:translated("홍익대학교","Hongik University"),
+  year:"2026",
+  category:"HOMEPAGE",
+  description:translated(
+    "홍익대학교 온라인커뮤니케이션실 부편집장으로 뉴스 콘텐츠 제작 및 홈페이지 관리를 진행하였습니다.",
+    "As Deputy Editor in the Office of Online Communication at Hongik University, I produced news content and managed the university website."
+  ),
+  images:["images/hongik university-01.jpg"],
+  link:"https://www.hongik.ac.kr/kr/index.do",
+  lat:-42,lng:-40
+},
+{
+  number:"SR-014",
+  lab:"03",
+  title:"LIG D&A 50th Anniversary",
+  year:"2026",
+  category:"PACKAGE / GRAPHIC DESIGN",
+  description:translated(
+    "LIG 디펜스&에어로스페이스의 창립 50주년을 기념하여 VIP를 위한 소서세트 패키지 디자인을 진행하였습니다.\n\n50주년의 상징성과 브랜드 이미지를 담아 패키지 / 컵 / 소서 / 티 패키지까지 전체적인 디자인을 통일감 있게 구성하였습니다.",
+    "Designed a VIP saucer-set package to commemorate the 50th anniversary of LIG Defense & Aerospace.\n\nDeveloped a cohesive design across the outer packaging, cup, saucer, and tea package, reflecting the anniversary and brand identity."
+  ),
+  images:["images/LIG D&A-01.jpg"],
+  lat:5,lng:-125
+},
+{
+  number:"SR-015",
+  lab:"02",
   title:translated(
     "홍익대학교 학술제",
     "Hongik University Academic Conference"
@@ -656,23 +778,39 @@ const projects = [
   lat:-24,lng:-150
 },
 {
-  number:"16",
-  title:translated("청암고등학교","Cheongam High School"),
-  year:"2026.11",
-  category:"DESIGN LECTURE",
-  description:translated(
-    "AI를 활용한 콘텐츠 디자인 실무 특강 · 디자이너의 창의성과 콘텐츠 디자인의 미래",
-    "Practical Content Design Using AI · Designer Creativity and the Future of Content Design"
-  ),
+  number:"SR-016",
+  lab:"01",
+  title:"Logo Collection",
+  year:"",
+  category:"BRANDING",
+  description:"Too many LOGO !",
+  images:["images/logo-01.jpg"],
+  lat:-34,lng:148
+},
+{
+  number:"SR-017",
+  lab:"02",
+  title:"Poster Series",
+  year:"",
+  category:"EDITORIAL",
+  description:"",
   images:[
-    "images/cheongam-lecture-01.jpg",
-    "images/cheongam-lecture-02.jpg",
-    "images/cheongam-lecture-03.jpg",
-    "images/cheongam-lecture-04.jpg",
-    "images/cheongam-lecture-05.jpg",
-    "images/cheongam-lecture-06.jpg"
+    {
+      src:"images/poster-01.jpg",
+      description:translated(
+        "3D Poster 작업프로세스",
+        "3D poster design process"
+      )
+    },
+    {
+      src:"images/poster-02.jpg",
+      description:translated(
+        "광주읍성 : 사라진기억 / 광주펫쇼 / 크리스마스 행사 / 전국 합창 경연대회 / ACC 뉴비스테이지 / 겨울특강 포스터 제작",
+        "Poster designs for Gwangju Fortress: Lost Memories / Gwangju Pet Show / Christmas event / National Choir Competition / ACC New Stage / Winter Special Program"
+      )
+    }
   ],
-  lat:-2,lng:165
+  lat:25,lng:67
 }
 ];
 
@@ -1095,7 +1233,8 @@ const label = byId("projectLabel");
 
 let activeProject = null;
 let activeImageIndex = 0;
-let projectSortMode = "all";
+let projectSortMode = "lab";
+let selectedLab = null;
 let projectOpenedFromIndex = false;
 let panelImageToken = 0;
 let lightboxImageToken = 0;
@@ -1439,7 +1578,7 @@ function showMarkerLabel(project,x,y) {
 
   const category = document.createElement("span");
   category.className = "label-category";
-  category.textContent = project.category;
+  category.textContent = labLabel(project);
 
   label.append(number,name,category);
   label.style.left = x+"px";
@@ -1497,7 +1636,7 @@ function renderProjectText() {
   if(!activeProject) return;
 
   byId("panelIndex").textContent =
-    activeProject.number+" / PROJECT";
+    activeProject.number+"  ·  "+labLabel(activeProject);
 
   byId("panelYear").textContent =
     activeProject.year;
@@ -1714,7 +1853,7 @@ function createProjectRow(project,index) {
   [
     ["project-row-number",project.number],
     ["project-row-title",displayProjectTitle(project)],
-    ["project-row-category",project.category],
+    ["project-row-category",projectSortMode==="lab" ? project.category : labLabel(project)],
     ["project-row-year",project.year || "—"]
   ].forEach(([className,value]) => {
     const span = document.createElement("span");
@@ -1737,18 +1876,158 @@ function createGroupTitle(value) {
 }
 
 function getYearValue(project) {
-  return Number(project.year) || -1;
+  return parseInt(String(project.year),10) || -1;
+}
+
+/* LAB FIGURES — one specimen pattern per research unit */
+function labFigure(lab) {
+  const W = 200, H = 200;
+  let g = "";
+  if(lab==="01") {            // identity: five bars, the centre one splits
+    [20,56,92,128,164].forEach((x,i) => {
+      if(i===2) {
+        g += '<rect x="'+x+'" y="0" width="16" height="78"/><rect x="'+x+'" y="122" width="16" height="78"/>';
+      } else {
+        g += '<rect x="'+x+'" y="0" width="16" height="200"/>';
+      }
+    });
+  } else if(lab==="02") {     // record: five ruled lines
+    [200,200,200,128,72].forEach((len,i) => {
+      g += '<rect x="0" y="'+(18+i*38)+'" width="'+len+'" height="10"/>';
+    });
+  } else if(lab==="03") {     // touch: one folded sheet
+    g += '<polygon points="20,20 180,20 180,112 112,180 20,180" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter"/>';
+    g += '<polygon points="180,112 112,112 112,180"/>';
+  } else if(lab==="04") {     // flow: three linked circles
+    g += '<g fill="none" stroke="currentColor" stroke-width="3">';
+    [52,100,148].forEach(x => { g += '<circle cx="'+x+'" cy="100" r="48"/>'; });
+    g += '</g>';
+  } else {                    // gaze: lens rings and a focal point
+    g += '<g fill="none" stroke="currentColor" stroke-width="3">';
+    [92,60,28].forEach(r => { g += '<circle cx="100" cy="100" r="'+r+'"/>'; });
+    g += '</g><circle cx="100" cy="100" r="8"/>';
+  }
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" fill="currentColor" aria-hidden="true">'+g+'</svg>';
+}
+
+function labBarcode(seed) {
+  let x = 0, bars = "";
+  for(let i=0;i<seed.length && x<196;i++) {
+    const c = seed.charCodeAt(i);
+    const w = 1+c%3, gap = 1+(c>>2)%3;
+    bars += '<rect x="'+x+'" y="0" width="'+w+'" height="28"/>';
+    x += w+gap;
+  }
+  while(x<196) { bars += '<rect x="'+x+'" y="0" width="1" height="28"/>'; x += 3; }
+  return '<svg viewBox="0 0 200 28" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">'+bars+'</svg>';
 }
 
 function renderProjectIndex(mode="all") {
   projectSortMode = mode;
+  projectIndexPanel.classList.toggle("lab-wide",mode==="lab" && !selectedLab);
   projectIndexList.replaceChildren();
 
   const indexed = projects.map((project,index) => ({
     project,index
   }));
 
-  if(mode==="year") {
+  if(mode==="lab") {
+    if(!selectedLab) {
+      const grid = document.createElement("div");
+      grid.className = "lab-grid";
+
+      Object.keys(LABS).forEach(lab => {
+        const items = projects.filter(project => project.lab===lab);
+        if(!items.length) return;
+
+        const years = items
+          .map(project => parseInt(String(project.year),10))
+          .filter(Boolean);
+        const range = years.length
+          ? (Math.min(...years)===Math.max(...years)
+              ? String(Math.min(...years))
+              : Math.min(...years)+"–"+Math.max(...years))
+          : "—";
+        const files = items.map(p => p.number);
+
+        const col = document.createElement("button");
+        col.type = "button";
+        col.className = "lab-col";
+        col.innerHTML =
+          '<span class="lc-name"></span>'+
+          '<span class="lc-body">'+
+            '<span class="lc-head"><span class="lc-k">LAB</span><span class="lc-num"></span></span>'+
+            '<span class="lc-rule"></span>'+
+            '<span class="lc-unit"></span>'+
+            '<span class="lc-concept"></span>'+
+            '<span class="lc-rule"></span>'+
+            '<span class="lc-spec"><span><i>RECORDS</i><b class="s-n"></b></span><span><i>PERIOD</i><b class="s-p"></b></span><span><i>STATUS</i><b>ACTIVE</b></span></span>'+
+            '<span class="lc-fig"></span>'+
+            '<span class="lc-cut"></span>'+
+            '<span class="lc-code"></span>'+
+            '<span class="lc-files"></span>'+
+          '</span>';
+        col.querySelector(".lc-name").textContent = LAB_INFO[lab].name.toUpperCase();
+        col.querySelector(".lc-num").textContent = lab;
+        col.querySelector(".lc-unit").textContent = "RESEARCH UNIT · FIG. "+lab;
+        col.querySelector(".lc-concept").textContent = tr(LAB_INFO[lab].concept);
+        col.querySelector(".s-n").textContent = String(items.length).padStart(2,"0");
+        col.querySelector(".s-p").textContent = range;
+        col.querySelector(".lc-fig").innerHTML = labFigure(lab);
+        col.querySelector(".lc-code").innerHTML = labBarcode(files.join(""));
+        col.querySelector(".lc-files").textContent = files.join("  ").replace(/-/g,"‑");
+
+        col.addEventListener("click",() => {
+          selectedLab = lab;
+          renderProjectIndex("lab");
+          projectIndexList.scrollTop = 0;
+        });
+
+        grid.appendChild(col);
+      });
+
+      const cap = document.createElement("div");
+      cap.className = "lab-caption";
+      cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+String(projects.length).padStart(3,"0")+"</span>";
+      projectIndexList.appendChild(cap);
+      projectIndexList.appendChild(grid);
+
+    } else {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "project-group-title lab-back";
+      back.textContent = "←  ALL LABS  /  LAB "+selectedLab+" · "+LABS[selectedLab];
+      back.addEventListener("click",() => {
+        selectedLab = null;
+        renderProjectIndex("lab");
+      });
+      projectIndexList.appendChild(back);
+
+      const head = document.createElement("div");
+      head.className = "lab-head";
+      const headTitle = document.createElement("div");
+      headTitle.className = "lab-head-title";
+      headTitle.textContent = LAB_INFO[selectedLab].name.toUpperCase()+"\n(."+selectedLab+")";
+      const headConcept = document.createElement("p");
+      headConcept.className = "lab-head-concept";
+      headConcept.textContent = tr(LAB_INFO[selectedLab].concept);
+      const headInfo = document.createElement("div");
+      headInfo.className = "lab-head-info";
+      headInfo.innerHTML = "<span>LAB "+selectedLab+"</span><span>SCIENTISTS[ROOM]<br>RESEARCH ARCHIVE</span><span>"+
+        projects.filter(p => p.lab===selectedLab).length+" PROJECTS</span>";
+      head.append(headTitle,headConcept,headInfo);
+      projectIndexList.appendChild(head);
+
+      indexed
+        .filter(item => item.project.lab===selectedLab)
+        .forEach(item => {
+          projectIndexList.appendChild(
+            createProjectRow(item.project,item.index)
+          );
+        });
+    }
+
+  } else if(mode==="year") {
     indexed.sort((a,b) =>
       getYearValue(b.project)-getYearValue(a.project) ||
       displayProjectTitle(a.project).localeCompare(
@@ -1822,7 +2101,10 @@ function hideProjectIndex() {
   projectIndexPanel.classList.remove("active");
 }
 
-byId("projectsMenuButton").addEventListener("click",openProjectIndex);
+byId("projectsMenuButton").addEventListener("click",() => {
+  selectedLab = null;
+  openProjectIndex();
+});
 byId("closeProjectIndex").addEventListener("click",hideProjectIndex);
 projectIndexOverlay.addEventListener("click",hideProjectIndex);
 
@@ -1832,11 +2114,12 @@ document.querySelectorAll(".project-sort-button").forEach(button => {
       .forEach(item => item.classList.remove("active"));
 
     button.classList.add("active");
+    selectedLab = null;
     renderProjectIndex(button.dataset.sort);
   });
 });
 
-byId("projectCount").textContent = projects.length+" PROJECTS";
+byId("projectCount").textContent = projects.length+" RESEARCH RECORDS";
 
 /* ABOUT PANEL */
 function openAbout() {
@@ -2123,7 +2406,7 @@ function animate() {
 /* START */
 updateLanguageButtons();
 renderAbout();
-renderProjectIndex("all");
+renderProjectIndex("lab");
 resize();
 animate();
 
