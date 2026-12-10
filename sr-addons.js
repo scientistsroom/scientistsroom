@@ -159,6 +159,9 @@
 .sr-book.flat .t { font-size: 14px; }
 .sr-book.flat .c { writing-mode: horizontal-tb; margin-left: auto; }
 .sr-book.flat:hover, .sr-book.flat:focus-visible, .sr-book.flat.is-on { transform: translateX(10px); }
+/* 수업 칸: 책 오른쪽 빈 공간에 hover한 분야의 과목 목록 */
+.sr-aside { flex: 1; align-self: stretch; display: flex; align-items: flex-end; min-width: 0; padding: 0 0 10px 40px;
+  font-size: 12px; line-height: 1.9; color: rgba(255,255,255,.55); word-break: keep-all; }
 /* 눕힌 책(가로 글) — 내용이 긴 칸 */
 .sr-book.wide { margin-left: var(--o, 0px); }
 .sr-book.wide .sr-spine { height: auto; min-height: 46px; align-items: center; gap: 16px; padding: 10px 16px; }
@@ -372,7 +375,8 @@
       [].slice.call(s.querySelectorAll('.course-group')).forEach(function (g) {
         // 수업 칸은 분야명과 과목 수만 (개별 수업 이름은 넣지 않음)
         items.push({ title: txt(g.querySelector('.course-title')).replace(/^\d+\.\s*/, ''),
-                     desc: '', date: txt(g.querySelector('.course-count')) });
+                     desc: '', date: txt(g.querySelector('.course-count')),
+                     list: txt(g.querySelector('.course-list')) });   // 과목 목록은 hover 때만 보여줌
       });
       return { title: title, meta: txt(s.querySelector('.about-section-meta')), items: items,
                flat: !!s.querySelector('.course-group') };   // 수업 목록처럼 긴 칸은 눕혀서 가로 글로
@@ -399,7 +403,8 @@
     var fs = 14;   // 책 안 글자 크기 통일
     var b1 = 1 + (h % 2), b2 = b1 + 2 + (h % 3);
     return '<button class="sr-book' + (flat ? ' flat' : '') + (wide ? ' wide' : '') + '" style="--w:' + w + 'px;--h:' + ht + 'px;--fs:' + fs + 'px;--d:' + d + 'ms;--o:' + Math.min(off, 120) + 'px"' +
-      ' data-t="' + esc(it.title) + '" data-s="' + esc(it.desc) + '" data-d="' + esc(it.date) + '" data-c="' + code + '">' +
+      ' data-t="' + esc(it.title) + '" data-s="' + esc(it.desc) + '" data-d="' + esc(it.date) + '" data-c="' + code + '"' +
+      (it.list ? ' data-l="' + esc(it.list) + '"' : '') + '>' +
       '<span class="sr-spine"><span class="n">' + pad(n) + '</span>' +
       '<span class="sr-cols"><span class="t">' + esc(it.title) + '</span>' + (short ? '<span class="s">' + esc(short) + '</span>' : '') + '</span>' +
       (wide ? '<span class="c">' + code + (it.date ? ' · ' + esc(it.date) : '') + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>' :
@@ -413,8 +418,10 @@
     var k = width > 1100 ? 1.22 : width < 500 ? .86 : 1;   // 화면 폭에 따라 책 크기
     function code(i) { return pre + '-' + String(i + 1).padStart(3, '0'); }
     if (n <= 2 || sec.flat) {
-      var stack = sec.items.map(function (it, i) { return book(it, code(i), i + 1, i * 90, true, true, k, width - 8); }).join('');
-      return '<div class="sr-shelf"><div class="sr-stack">' + stack + '</div></div>';
+      var side = sec.flat && width > 900;   // 컴퓨터: 책 오른쪽 빈 공간에 과목 목록
+      var maxW = side ? Math.round(width * .52) : width - 8;
+      var stack = sec.items.map(function (it, i) { return book(it, code(i), i + 1, i * 90, true, true, k, maxW); }).join('');
+      return '<div class="sr-shelf"><div class="sr-stack">' + stack + '</div>' + (side ? '<div class="sr-aside"></div>' : '') + '</div>';
     }
     var perRow = Math.max(3, Math.floor((width - (width > 600 ? 230 : 40)) / (66 * k)));
     var i = 0;
@@ -474,11 +481,17 @@
         wrap.querySelectorAll('.sr-shelf').forEach(function (s) { io ? io.observe(s) : s.classList.add('in'); });
       }
       function show(b) {
+        var aside = wrap.querySelector('.sr-aside');
+        if (aside) aside.textContent = b.dataset.l || '';
         var sub = (b.dataset.s || '').replace(/\n/g, ' · ');
+        if (!aside && b.dataset.l) sub = b.dataset.l;   // 모바일: 과목 목록은 아래 회색 줄에
         readout.innerHTML = '<b>● ' + esc(b.dataset.c) + ' · ' + esc(b.dataset.t) + '</b><span>' +
           esc(sub) + (b.dataset.d ? (sub ? ' — ' : '') + esc(b.dataset.d) : '') + '</span>';
       }
-      function reset() { readout.innerHTML = '<b>● PICK A VOLUME</b><span>HOVER / TAP</span>'; }
+      function reset() {
+        readout.innerHTML = '<b>● PICK A VOLUME</b><span>HOVER / TAP</span>';
+        var aside = wrap.querySelector('.sr-aside'); if (aside) aside.textContent = '';
+      }
       wrap.addEventListener('mouseover', function (e) { var b = e.target.closest('.sr-book'); if (b) show(b); });
       wrap.addEventListener('mouseleave', function () { if (!wrap.querySelector('.is-on')) reset(); });
       wrap.addEventListener('click', function (e) {
