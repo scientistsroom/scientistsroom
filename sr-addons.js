@@ -852,3 +852,40 @@
   [idx, panel, backP].forEach(function (el) { if (el) new MutationObserver(tick).observe(el, { attributes: true, attributeFilter: ['class'] }); });
   tick();
 })();
+
+/* ================= 폰 메인 — 지구본을 제목과 LAB 띠 사이 가운데에 ================= */
+/* 휴대폰마다 화면 높이가 달라서 % 위치로는 위로 쏠리거나 아래가 비어 보임 → 실제 빈 공간을 재서 가운데·크기 맞춤 */
+(function () {
+  var mq = window.matchMedia('(max-width: 600px)');
+  var last = '';
+  function fit() {
+    var hero = document.querySelector('.hero'), title = document.querySelector('.hero .title');
+    var earth = document.getElementById('earthWrap'), guide = document.querySelector('.hero .guide-circle');
+    var rail = document.querySelector('.sr-labrail');
+    if (!hero || !title || !earth) return;
+    if (!mq.matches || !rail) {
+      if (last) { earth.style.top = earth.style.width = earth.style.height = '';
+        if (guide) guide.style.top = guide.style.width = ''; last = ''; window.dispatchEvent(new Event('resize')); }
+      return;
+    }
+    var h = hero.getBoundingClientRect(), t = title.getBoundingClientRect(), r = rail.getBoundingClientRect();
+    var top = t.bottom - h.top, bottom = r.top - h.top, gap = bottom - top;
+    if (gap < 120) return;
+    var size = Math.round(Math.min(window.innerWidth * .72, gap * .8));
+    var cy = Math.round(top + gap / 2 + size * .02);   // earthWrap은 -48%로 올려 그려지므로 살짝 보정
+    var key = size + ',' + cy;
+    if (key === last) return;
+    last = key;
+    earth.style.top = cy + 'px';
+    earth.style.width = earth.style.height = size + 'px';
+    if (guide) { guide.style.top = (top + gap / 2) + 'px'; guide.style.width = Math.round(Math.min(window.innerWidth * .9, size * 1.28)) + 'px'; }
+    window.dispatchEvent(new Event('resize'));   // 지구본 캔버스 크기 다시 계산
+  }
+  var t;
+  function soon() { clearTimeout(t); t = setTimeout(fit, 80); }
+  window.addEventListener('resize', function () { if (!fit.busy) soon(); });
+  window.addEventListener('orientationchange', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  var tries = 0;
+  (function wait() { fit(); if (!last && tries++ < 40) setTimeout(wait, 150); })();
+})();
