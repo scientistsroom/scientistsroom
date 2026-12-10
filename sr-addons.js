@@ -49,13 +49,8 @@
 .fx-flow:hover .lc-fig circle:nth-child(3) { animation-delay: 1.2s; }
 @keyframes fxDraw { from { stroke-dashoffset: 302; } to { stroke-dashoffset: 0; } }
 
-/* LAB 05 시선 — 동심원이 서로 다른 방향·속도로 회전, 가운데 점은 맥박 */
-.fx-gaze:hover .lc-fig g circle:nth-child(1) { stroke-dasharray: 54 18.3; animation: fxSpin 10s linear infinite; }
-.fx-gaze:hover .lc-fig g circle:nth-child(2) { stroke-dasharray: 46 16.8; animation: fxSpin 6s linear infinite reverse; }
-.fx-gaze:hover .lc-fig g circle:nth-child(3) { stroke-dasharray: 32 12;   animation: fxSpin 3.5s linear infinite; }
-.fx-gaze:hover .lc-fig svg > circle { animation: fxPupil 1.6s ease-in-out infinite; }
-@keyframes fxSpin  { to { transform: rotate(360deg); } }
-@keyframes fxPupil { 0%, 100% { transform: scale(1); } 50% { transform: scale(.45); } }
+/* LAB 05 시선 — 픽셀 디더 지구. hover 하면 천천히 자전 (JS가 픽셀을 다시 그림) */
+.fx-gaze .lc-fig svg { animation: none; }
 
 /* 모션 줄이기 설정 존중 */
 @media (prefers-reduced-motion: reduce) {
@@ -289,6 +284,52 @@
     svg.appendChild(g);
   }
 
+  // LAB 05 시선 — 픽셀 디더 지구(달 레퍼런스). 위경도에 바다·크레이터 지도를 두고 빛 방향으로 명암 → 4×4 디더
+  var GAZE_SPOTS = [  // [경도, 위도, 반경, 어두움]
+    [-.9, .35, .45, .9], [-.25, .55, .3, .8], [.45, .25, .35, .85], [.95, -.1, .4, .7], [-.45, -.2, .26, .9],
+    [.1, -.5, .2, .9], [1.8, .3, .5, .8], [2.55, -.25, .42, .8], [-1.9, 0, .5, .7], [-2.8, .4, .35, .8],
+    [3.05, -.5, .3, .7], [-1.3, -.55, .22, .85], [1.35, .65, .25, .75], [-.05, .05, .12, .95]
+  ];
+  function buildGaze(svg) {
+    svg.innerHTML = '';
+    svg.setAttribute('data-fx', '1');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    var C = 7, R = 90, B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    var L = [-.3, -.35, .89], ll = Math.hypot(L[0], L[1], L[2]); L = L.map(function (v) { return v / ll; });
+    var cells = [];
+    for (var gy = 0; gy * C < 200; gy++) for (var gx = 0; gx * C < 200; gx++) {
+      var cx = gx * C + C / 2, cy = gy * C + C / 2, nx = (cx - 100) / R, ny = (cy - 100) / R, q = nx * nx + ny * ny;
+      if (q > 1) continue;
+      var nz = Math.sqrt(1 - q);
+      var r = el('rect', { x: gx * C + .5, y: gy * C + .5, width: C - 1, height: C - 1 });
+      svg.appendChild(r);
+      cells.push({ r: r, lat: Math.asin(-ny), lon: Math.atan2(nx, nz), lit: Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]),
+                   rim: q > .86, th: B[gy % 4][gx % 4] });
+    }
+    function paint(off) {
+      cells.forEach(function (c) {
+        var dark = 0, lon = c.lon + off;
+        GAZE_SPOTS.forEach(function (sp) {
+          var dl = Math.atan2(Math.sin(lon - sp[0]), Math.cos(lon - sp[0]));
+          var d2 = (dl * Math.cos(c.lat)) * (dl * Math.cos(c.lat)) + (c.lat - sp[1]) * (c.lat - sp[1]);
+          dark += sp[3] * Math.exp(-d2 / (sp[2] * sp[2]));
+        });
+        var v = (.42 + .72 * c.lit) * (1 - .92 * Math.min(1, dark));   // 밝은 고지 / 어두운 바다 대비
+        c.r.setAttribute('opacity', (c.rim && c.lit > .05) || v * 16 > c.th ? 1 : 0);
+      });
+    }
+    var off = 0, raf = 0, last = 0;
+    paint(0);
+    var col = svg.closest('.lab-col');
+    if (!col) return;
+    function spin(t) {
+      if (t - last > 70) { off += .045; paint(off); last = t; }   // 픽셀 느낌이 나도록 끊어서 회전
+      raf = requestAnimationFrame(spin);
+    }
+    col.addEventListener('mouseenter', function () { if (!raf) raf = requestAnimationFrame(spin); });
+    col.addEventListener('mouseleave', function () { cancelAnimationFrame(raf); raf = 0; });
+  }
+
   function init() {
     document.querySelectorAll('.lab-grid').forEach(function (grid) {
       grid.querySelectorAll('.lab-col:not(.lab-mood)').forEach(function (col, i) {
@@ -297,6 +338,7 @@
     });
     document.querySelectorAll('.fx-identity .lc-fig svg:not([data-fx])').forEach(buildIdentity);
     document.querySelectorAll('.fx-record .lc-fig svg:not([data-fx])').forEach(buildRecord);
+    document.querySelectorAll('.fx-gaze .lc-fig svg:not([data-fx])').forEach(buildGaze);
     document.querySelectorAll('.fx-matter .lc-fig svg').forEach(function (svg) {
       if (!svg.querySelector('.fx-dots')) addDots(svg);
     });
