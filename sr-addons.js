@@ -63,25 +63,40 @@
 }
 
 /* ================= 메인 화면 — LAB 띠 ================= */
-.sr-labrail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+.sr-labrail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   border-top: 1px solid rgba(255,255,255,.28); margin-bottom: 4px; }
-.sr-labrail button { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 14px 12px 0;
+.sr-labrail button { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px;
   background: transparent; border: 0; border-right: 1px solid rgba(255,255,255,.12); color: #f5f5f5;
   font: inherit; text-align: left; cursor: pointer; transition: background .3s, color .3s, padding .3s; }
 .sr-labrail button:last-child { border-right: 0; }
-.sr-labrail button:hover, .sr-labrail button:focus-visible { background: #f5f5f5; color: #050505; padding-left: 14px; outline: none; }
+.sr-labrail button:hover, .sr-labrail button:focus-visible { background: #f5f5f5; color: #050505; outline: none; }
+.sr-labrail button:first-child { padding-left: 0; }
+.sr-labrail button:first-child:hover, .sr-labrail button:first-child:focus-visible { padding-left: 12px; }
+/* LAB 06 — 실시간 관측소 */
+.sr-labrail .ri .lm-dot { fill: #f2e35a; animation: lmBlink 1.6s steps(1) infinite; }
+.sr-labrail button:hover .lm-dot { fill: currentColor; }
 .sr-labrail .ri { flex: none; width: 30px; height: 30px; }
 .sr-labrail .ri svg { width: 100%; height: 100%; display: block; animation: none !important; }
 .sr-labrail .rt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sr-labrail .rt small { font-size: 9px; letter-spacing: .14em; opacity: .55; }
 .sr-labrail .rt b { font-size: 12px; font-weight: 500; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) {
-  .sr-labrail button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 6px 8px 0; min-height: 0; }
-  .sr-labrail button:hover { padding-left: 6px; }
+  .sr-labrail button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 6px 8px 8px; min-height: 0; }
+  .sr-labrail button:first-child { padding-left: 0; }
+  .sr-labrail button:first-child:hover { padding-left: 6px; }
   .sr-labrail .ri { width: 22px; height: 22px; }
   .sr-labrail button { min-width: 0; }
-  .sr-labrail .rt b { font-size: 10px; white-space: normal; line-height: 1.25; }
+  .sr-labrail .rt b { font-size: 9.5px; white-space: normal; line-height: 1.25; word-break: break-word; }
   .sr-labrail .rt small { font-size: 8px; }
+}
+@media (max-width: 600px) {   /* 폰: 3칸 × 2줄, 아이콘 옆에 글자 */
+  .sr-labrail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sr-labrail button { flex-direction: row; align-items: center; gap: 8px; padding: 10px 6px 10px 8px;
+    border-bottom: 1px solid rgba(255,255,255,.12); }
+  .sr-labrail button:nth-child(3n) { border-right: 0; }
+  .sr-labrail button:nth-child(3n+1) { padding-left: 0; }
+  .sr-labrail button:nth-child(3n+1):hover { padding-left: 6px; }
+  .sr-labrail .rt b { font-size: 10px; word-break: keep-all; }
 }
 
 /* ================= ABOUT — 연구 기록 책장 (전체 화면) ================= */
@@ -467,7 +482,7 @@
   }, true);
 })();
 
-/* ================= 메인 화면 — PROJECTS → LAB, 하단 LAB 01~05 띠 ================= */
+/* ================= 메인 화면 — PROJECTS → LAB, 하단 LAB 01~06 띠 ================= */
 /* 지구본의 점이 작아 누르기 어려워서, 메인에서 LAB으로 바로 들어가는 띠를 둠. 누르면 그 LAB이 펼쳐진 목록이 열림 */
 (function () {
   var btn = document.getElementById('projectsMenuButton');
@@ -521,6 +536,30 @@
       b.addEventListener('click', function () { openLab(num); });
       rail.appendChild(b);
     });
+    // LAB 06 — 세계 날씨 관측소 (도시·기온을 LAB 06 타일에서 실시간으로 읽어옴)
+    var mood = document.querySelector('#projectIndexList .lab-mood');
+    if (mood) {
+      var b6 = document.createElement('button');
+      b6.type = 'button';
+      b6.innerHTML = '<span class="ri"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="10" aria-hidden="true">' +
+        '<path d="M30 140 A70 70 0 0 1 170 140"/><line x1="10" y1="140" x2="190" y2="140"/>' +
+        '<circle class="lm-dot" cx="100" cy="100" r="16" stroke="none"/></svg></span>' +
+        '<span class="rt"><small>LAB 06</small><b>OBSERVATORY</b></span>';
+      var sync = function () {
+        var city = mood.querySelector('.lm-city'), temp = mood.querySelector('.lm-temp');
+        var t = (city ? city.textContent : '') + (temp && temp.textContent.indexOf('--') < 0 ? ' ' + temp.textContent : '');
+        if (t.trim()) b6.querySelector('b').textContent = t.trim();
+      };
+      sync(); setInterval(sync, 5000);
+      b6.addEventListener('click', function () {
+        btn.click();
+        setTimeout(function () {   // LAB 목록을 열고 날씨 줄(LAB 06)이 보이게 스크롤
+          var wx = document.querySelector('#projectIndexList .wx-strip') || document.querySelector('#projectIndexList .lab-mood');
+          if (wx) wx.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 450);
+      });
+      rail.appendChild(b6);
+    }
     bottom.insertBefore(rail, bottom.firstChild);
   }
   // LAB 목록이 처음 그려지고 아이콘 효과가 붙은 뒤에 만들기
