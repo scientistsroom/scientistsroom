@@ -325,6 +325,19 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .reports-label i{font-style:normal;font-weight:500;opacity:.6}
 @media(max-width:900px){.rp-tab{width:72%;padding:0 26px}.rp-c{display:none}.rp-b{font-size:12px}.reports-front{height:90px}}
 #projectIndexPanel.lab-wide{width:100vw}
+@media(min-width:901px){
+#projectPanel.full{width:100vw;border-left:0;padding:38px 48px 40px;display:grid;grid-template-columns:minmax(320px,27%) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;column-gap:56px;overflow:hidden}
+#projectPanel.full .panel-top{grid-column:1/-1;grid-row:1;padding-bottom:18px;margin-bottom:34px;border-bottom:1px solid rgba(255,255,255,.14)}
+#projectPanel.full .panel-year{grid-column:1;grid-row:2}
+#projectPanel.full .panel-title{grid-column:1;grid-row:3;font-size:clamp(40px,4.2vw,80px);margin-bottom:22px}
+#projectPanel.full .panel-category{grid-column:1;grid-row:4;letter-spacing:.08em}
+#projectPanel.full .panel-description{grid-column:1;grid-row:5;font-size:13px;overflow:auto}
+#projectPanel.full .panel-link{grid-column:1;grid-row:6}
+#projectPanel.full .view-project{grid-column:1;grid-row:8;align-self:end}
+#projectPanel.full .slider{grid-column:2;grid-row:2/8;aspect-ratio:auto;height:100%;min-height:0;margin:0;background:#000;border:1px solid rgba(255,255,255,.1)}
+#projectPanel.full #panelImage{padding:18px;box-sizing:border-box}
+#projectPanel.full .slider-info{grid-column:2;grid-row:8;margin:14px 0 0;align-self:end}
+}
 .lab-head{position:relative;padding:28px 0 26px;border-bottom:1px solid rgba(255,255,255,.12);min-height:300px;display:flex;flex-direction:column}
 .lab-head-title{font-size:clamp(48px,7vw,96px);line-height:.86;letter-spacing:-.05em;font-weight:500;text-align:right;white-space:pre}
 .lab-head-concept{max-width:300px;margin-top:auto;padding-top:40px;font-size:11px;line-height:1.7;color:rgba(255,255,255,.6);word-break:keep-all}
@@ -1912,6 +1925,7 @@ function openProject(project,source="globe") {
   updateProjectLink();
   updateSlider();
 
+  panel.classList.toggle("full",projectOpenedFromIndex);
   panel.scrollTop = 0;
   panel.classList.add("active");
   panelOverlay.classList.add("active");
