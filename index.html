@@ -343,6 +343,16 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 @keyframes labGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.45)) drop-shadow(0 0 14px rgba(255,255,255,.18))}}
 .lab-col:hover .lc-fig svg,.lab-col.is-open .lc-fig svg{animation:none;filter:none}
 @media(prefers-reduced-motion:reduce){.lab-col .lc-fig svg{animation:none}}
+.wx-strip{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:44px 0 0;padding:13px 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.75);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wx-strip em{font-style:normal;font-size:9px;letter-spacing:.12em;opacity:.45;margin-right:4px}
+.wx-id{display:flex;align-items:center;gap:8px;color:#f5f5f5;letter-spacing:.12em}
+.wx-id i{width:6px;height:6px;border-radius:50%;background:#f2e35a;animation:lmBlink 1.6s steps(1) infinite}
+.wx-city{opacity:.6;letter-spacing:.1em}
+.wx-temp{font-weight:500;font-size:13px;color:#f5f5f5}
+.wx-clock{color:#f5f5f5;letter-spacing:.1em}
+.wx-strip + .reports{margin-top:40px}
+@media(max-width:1200px){.wx-strip>span:nth-child(5){display:none}}
+@media(max-width:900px){.wx-strip{display:none}}
 .reports.is-solo{margin-top:8px}
 .reports{margin:56px 0 90px;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-feature-settings:"tnum"}
 .reports-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18)}
@@ -2197,6 +2207,49 @@ function buildLabMood() {
   return el;
 }
 
+/* LAB 06 — one-line observation log above SR REPORTS (desktop) */
+let wxStripTimer = null;
+function cityClock() {
+  const d = new Date();
+  const tz = (new Intl.DateTimeFormat("en-US",{timeZone:wxCity[3],timeZoneName:"short"}).formatToParts(d).find(p=>p.type==="timeZoneName")||{value:""}).value;
+  return d.toLocaleTimeString("en-GB",{hour12:false,timeZone:wxCity[3]})+" "+tz;
+}
+function buildWxStrip() {
+  const el = document.createElement("div");
+  el.className = "wx-strip";
+  el.setAttribute("aria-hidden","true");
+  el.innerHTML =
+    '<span class="wx-id"><i></i>LAB 06 · STANDBY</span>'+
+    '<span class="wx-city"></span>'+
+    '<span class="wx-now"><b class="wx-temp">--°</b> <span class="wx-sky">—</span></span>'+
+    '<span><em>HUMIDITY</em> <span class="wx-hum">--%</span></span>'+
+    '<span><em>FEELS</em> <span class="wx-feel">--°</span></span>'+
+    '<span><em>WIND</em> <span class="wx-wind">-- m/s</span></span>'+
+    '<span class="wx-clock">--:--:--</span>';
+  const $ = sel => el.querySelector(sel);
+  $(".wx-city").textContent = wxCity[0]+"  "+fmtCoord(wxCity[1],"N","S")+" "+fmtCoord(wxCity[2],"E","W");
+  const paint = w => {
+    if(!w) { $(".wx-sky").textContent = tr(translated("관측 대기 중","Awaiting data")); return; }
+    $(".wx-temp").textContent = Math.round(w.temperature_2m)+"°";
+    const code = WX_CODE[w.weather_code];
+    $(".wx-sky").textContent = code ? (language==="kr" ? code[0] : code[1]) : "—";
+    $(".wx-hum").textContent = Math.round(w.relative_humidity_2m)+"%";
+    $(".wx-feel").textContent = Math.round(w.apparent_temperature)+"°";
+    $(".wx-wind").textContent = (Math.round(w.wind_speed_10m*10)/10)+" m/s";
+  };
+  if(cityWx) paint(cityWx);
+  fetchCityWeather().then(paint);
+  const clock = $(".wx-clock");
+  const tick = () => {
+    if(!el.isConnected) { clearInterval(wxStripTimer); return; }
+    clock.textContent = cityClock();
+  };
+  clearInterval(wxStripTimer);
+  setTimeout(tick,0);
+  wxStripTimer = setInterval(tick,1000);
+  return el;
+}
+
 /* SR REPORTS — every record as a folder tab in one drawer */
 const TAB_PATH = "M0 34C11 34 14 31 17 26L29 7C32 2 35 0 41 0H219C225 0 228 2 231 7L243 26C246 31 249 34 260 34";
 function folderTab(className,left,label,meta,extra="") {
@@ -2419,6 +2472,7 @@ function renderProjectIndex(mode="all") {
       cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+String(projects.length).padStart(3,"0")+"</span>";
       projectIndexList.appendChild(cap);
       projectIndexList.appendChild(grid);
+      projectIndexList.appendChild(buildWxStrip());
       projectIndexList.appendChild(buildReportsDrawer());
 
     } else {
