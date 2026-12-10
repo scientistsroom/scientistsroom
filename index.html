@@ -296,6 +296,27 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 }
 #projectsHome{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;transition:opacity .2s}
 #projectsHome:hover{opacity:.5}
+.reports{margin:40px 0 90px}
+.reports-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;font-size:9.5px;letter-spacing:.06em;color:rgba(255,255,255,.4)}
+.reports-head span:first-child{font-size:clamp(40px,5vw,86px);line-height:.8;letter-spacing:-.05em;color:#f5f5f5;font-weight:500}
+.reports-drawer{perspective:1800px;padding:30px 6% 0}
+.reports-stack{transform:rotateX(16deg);transform-origin:50% 100%;padding-top:40px}
+.rp-row{position:relative;height:34px;margin:0 calc(var(--i,0) * 0px);border:1px solid rgba(255,255,255,.55);border-bottom:0;border-radius:6px 6px 0 0;background:#050505}
+.rp-tab{position:absolute;bottom:100%;width:min(320px,34%);height:36px;margin-bottom:-1px;padding:0 34px;border:0;background:none;color:#f5f5f5;display:flex;align-items:center;justify-content:space-between;gap:12px;font:inherit;font-size:13px;letter-spacing:-.01em;cursor:pointer}
+.rp-tab svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rp-tab path{fill:#050505;stroke:rgba(255,255,255,.55);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .2s}
+.rp-tab span{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-a{flex:none}
+.rp-b{min-width:0}
+.rp-b{opacity:.8}
+.rp-tab:hover path,.rp-tab:focus-visible path{fill:#f5f5f5}
+.rp-tab:hover,.rp-tab:focus-visible{color:#050505;outline:none}
+.rp-lab path{fill:#f5f5f5;stroke:#f5f5f5}
+.rp-lab{color:#050505;font-weight:600}
+.rp-lab:hover path{fill:#bdbdbd}
+.reports-front{position:relative;height:110px;margin:0 2%;border:1px solid rgba(255,255,255,.55);background:#0a0a0a;display:flex;align-items:center;justify-content:center}
+.reports-label{padding:7px 18px;border:1px solid #050505;border-radius:8px;background:#f2e35a;color:#050505;font-size:13px;letter-spacing:.01em}
+@media(max-width:900px){.reports-drawer{padding:50px 0 0}.rp-tab{width:56%;font-size:11px;padding:0 24px}.rp-file:nth-child(1){left:auto}.reports-front{height:80px}}
 #projectIndexPanel.lab-wide{width:100vw}
 .lab-head{position:relative;padding:28px 0 26px;border-bottom:1px solid rgba(255,255,255,.12);min-height:300px;display:flex;flex-direction:column}
 .lab-head-title{font-size:clamp(48px,7vw,96px);line-height:.86;letter-spacing:-.05em;font-weight:500;text-align:right;white-space:pre}
@@ -2034,6 +2055,66 @@ function buildLabColumn(lab) {
   return col;
 }
 
+/* SR REPORTS — every record as a folder tab in one drawer */
+const TAB_PATH = "M0 34C11 34 14 31 17 26L29 7C32 2 35 0 41 0H219C225 0 228 2 231 7L243 26C246 31 249 34 260 34";
+function folderTab(className,left,label,meta) {
+  const tab = document.createElement("button");
+  tab.type = "button";
+  tab.className = "rp-tab "+className;
+  tab.style.left = left;
+  tab.innerHTML =
+    '<svg viewBox="0 0 260 34" preserveAspectRatio="none" aria-hidden="true"><path d="'+TAB_PATH+'"/></svg>'+
+    '<span class="rp-a"></span><span class="rp-b"></span>';
+  tab.querySelector(".rp-a").textContent = label;
+  tab.querySelector(".rp-b").textContent = meta;
+  return tab;
+}
+
+function buildReportsDrawer() {
+  const wrap = document.createElement("section");
+  wrap.className = "reports";
+  wrap.innerHTML =
+    '<div class="reports-head"><span>SR REPORTS</span><span>FILED BY LAB · '+projects.length+' RECORDS</span></div>'+
+    '<div class="reports-drawer"><div class="reports-stack"></div></div>'+
+    '<div class="reports-front"><span class="reports-label">scientists[room] research files</span></div>';
+  const stack = wrap.querySelector(".reports-stack");
+  const dividerPos = ["6%","40%","18%","52%","10%"];
+  let row = 0;
+
+  Object.keys(LABS).forEach((lab,li) => {
+    const items = projects
+      .map((project,index) => ({project,index}))
+      .filter(item => item.project.lab===lab);
+    if(!items.length) return;
+
+    const divider = document.createElement("div");
+    divider.className = "rp-row is-lab";
+    divider.style.zIndex = ++row;
+    const dTab = folderTab("rp-lab",dividerPos[li%dividerPos.length],"LAB "+lab,String(items.length).padStart(3,"0"));
+    dTab.addEventListener("click",() => {
+      selectedLab = lab;
+      renderProjectIndex("lab");
+      projectIndexList.scrollTop = 0;
+    });
+    divider.appendChild(dTab);
+    stack.appendChild(divider);
+
+    items.forEach((item,i) => {
+      const r = document.createElement("div");
+      r.className = "rp-row";
+      r.style.zIndex = ++row;
+      const tab = folderTab("rp-file",(i%2 ? "57%" : "36%"),item.project.number,displayProjectTitle(item.project));
+      tab.title = displayProjectTitle(item.project)+" · "+(item.project.year||"");
+      tab.addEventListener("mouseenter",() => preloadCover(item.project));
+      tab.addEventListener("click",() => openProject(projects[item.index],"index"));
+      r.appendChild(tab);
+      stack.appendChild(r);
+    });
+  });
+
+  return wrap;
+}
+
 function renderProjectIndex(mode="all") {
   projectSortMode = mode;
   projectIndexPanel.classList.toggle("lab-wide",mode==="lab");
@@ -2064,6 +2145,7 @@ function renderProjectIndex(mode="all") {
       cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+String(projects.length).padStart(3,"0")+"</span>";
       projectIndexList.appendChild(cap);
       projectIndexList.appendChild(grid);
+      projectIndexList.appendChild(buildReportsDrawer());
 
     } else {
       const items = indexed.filter(item => item.project.lab===selectedLab);
