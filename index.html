@@ -2590,10 +2590,26 @@ function buildReportsDrawer(order="lab") {
     });
   });
   const rows = stack.children, n = rows.length;
+  let seed = 7, prevH = null, prevL = null;
+  const rnd = () => { seed = (seed*16807) % 2147483647; return seed/2147483647; };
   [...rows].forEach((r,k) => {
     const t = n>1 ? k/(n-1) : 1;            // 0 = back, 1 = front
+    const h = Math.round(28+8*t);
     r.style.setProperty("--inset",(7-5.5*t).toFixed(2)+"%");
-    r.style.setProperty("--h",Math.round(28+8*t)+"px");
+    r.style.setProperty("--h",h+"px");
+    const tab = r.querySelector(".rp-tab");
+    if(tab) {
+      tab.style.height = (prevH||h)+"px";      // tab top meets the line of the row behind it
+      // scatter around the centre, never stacking straight on the previous tab
+      const isLab = r.classList.contains("is-lab");
+      const spread = isLab ? 46 : 30, base = isLab ? 34 : 34;
+      let left = base + (rnd()-0.5)*spread;
+      if(prevL!==null && Math.abs(left-prevL) < 9) left += (left<base ? -1 : 1)*12;
+      left = Math.max(4,Math.min(62,left));
+      tab.style.left = left.toFixed(1)+"%";
+      prevL = left;
+    }
+    prevH = h;
   });
 
   return wrap;
@@ -2892,23 +2908,31 @@ document.querySelectorAll(".project-sort-button").forEach(button => {
   });
 });
 
-/* Desktop: two-finger horizontal swipe (trackpad) moves LAB ⇄ SR ⇄ YEAR */
+/* Desktop: two-finger horizontal swipe (trackpad) moves LAB ⇄ SR ⇄ YEAR
+   One page per gesture. Inertia from a finished swipe is ignored, but a swipe in the
+   opposite direction (or a fresh push after inertia fades) starts a new gesture at once. */
 (() => {
   const ORDER = ["lab","all","year"];
-  let acc = 0, lock = 0, resetT = null;
+  let acc = 0, last = 0, lastAbs = 0, used = false, usedDir = 0, busyUntil = 0;
   projectIndexList.addEventListener("wheel",e => {
     if(window.matchMedia("(max-width:900px)").matches) return;
     if(!projectIndexPanel.classList.contains("active")) return;
-    if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)*1.2) return;
-    if(e.target.closest && e.target.closest(".sr-track")) return;   // let LAB detail cards scroll sideways
+    const dx = e.deltaX, ax = Math.abs(dx);
+    if(ax <= Math.abs(e.deltaY)*1.2 || ax < 1) return;
+    if(e.target.closest && e.target.closest(".sr-track")) return;   // LAB detail cards scroll sideways
     e.preventDefault();
     const now = performance.now();
-    if(now < lock) return;
-    acc += e.deltaX;
-    clearTimeout(resetT); resetT = setTimeout(() => { acc = 0; },320);
-    if(Math.abs(acc) < 70) return;
-    const dir = acc > 0 ? 1 : -1;
-    acc = 0; lock = now + 750;
+    const dir = dx > 0 ? 1 : -1;
+    const gap = now - last;
+    last = now;
+    const newGesture = gap > 350 || (used && dir !== usedDir) || (used && ax > lastAbs*1.6 + 6);
+    lastAbs = ax;
+    if(newGesture) { acc = 0; used = false; }
+    if(used || now < busyUntil) return;
+    if(acc && Math.sign(acc) !== dir) acc = 0;
+    acc += dx;
+    if(Math.abs(acc) < 50) return;
+    used = true; usedDir = dir; acc = 0; busyUntil = now + 380;
     const cur = Math.max(0,ORDER.indexOf(projectSortMode));
     const next = ORDER[cur+dir];
     if(!next) {
