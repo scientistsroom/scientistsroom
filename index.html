@@ -291,6 +291,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .sr-track{height:520px}
 .sr-card{flex-basis:72vw}
 }
+#projectsHome{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;transition:opacity .2s}
+#projectsHome:hover{opacity:.5}
 #projectIndexPanel.lab-wide{width:100vw}
 .lab-head{position:relative;padding:28px 0 26px;border-bottom:1px solid rgba(255,255,255,.12);min-height:300px;display:flex;flex-direction:column}
 .lab-head-title{font-size:clamp(48px,7vw,96px);line-height:.86;letter-spacing:-.05em;font-weight:500;text-align:right;white-space:pre}
@@ -387,7 +389,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 <section id="projectIndexPanel" aria-label="Projects index">
 <div class="project-index-header">
 <div class="project-index-top">
-<h2 class="project-index-heading">Projects</h2>
+<h2 class="project-index-heading"><button type="button" id="projectsHome" aria-label="Back to home">Projects</button></h2>
 <div class="project-index-actions">
 <div class="lang-switch" data-language-control aria-label="Language">
 <button class="lang-button" data-lang="kr" type="button">KR</button>
@@ -2190,6 +2192,11 @@ byId("projectsMenuButton").addEventListener("click",() => {
   openProjectIndex();
 });
 byId("closeProjectIndex").addEventListener("click",hideProjectIndex);
+byId("projectsHome").addEventListener("click",() => {
+  hidePanel();
+  hideProjectIndex();
+  selectedLab = null;
+});
 projectIndexOverlay.addEventListener("click",hideProjectIndex);
 
 document.querySelectorAll(".project-sort-button").forEach(button => {
