@@ -621,26 +621,31 @@ const projects = [
   images:[
     {
       src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791139219234.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000213636607",
       description:translated("파이널 모의고사 시즌 1 총7회 · 지식과감성 · 2024.06","Final Mock Exams Season 1 \u00b7 2024.06")
     },
     {
       src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791139223996.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000215667159",
       description:translated("파이널 모의고사 시즌 2 총6회 · 지식과감성 · 2025.01","Final Mock Exams Season 2 \u00b7 2025.01")
     },
     {
       src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301207.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000216869330",
       description:translated("파이널 모의고사 시즌 3 · 선샤인유니북스 · 2025.06","Final Mock Exams Season 3 \u00b7 2025.06")
     },
     {
       src:"images/imjonghee-season-04.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000218942632",
       description:translated("파이널 모의고사 시즌 4 총7회 · 선샤인유니북스 · 2025.12","Final Mock Exams Season 4 \u00b7 2025.12")
     },
     {
       src:"images/imjonghee-season-05.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000220342883",
       description:translated("파이널 모의고사 시즌 5 총5회 · 선샤인유니북스 · 2026.06","Final Mock Exams Season 5 \u00b7 2026.06")
     }
   ],
-  link:"https://sunshineunibooks.store/books",
+  link:"https://search.kyobobook.co.kr/search?keyword=%EC%9E%84%EC%A2%85%ED%9D%AC%20%EA%B2%BD%EC%B0%B0%ED%98%95%EC%82%AC%EB%B2%95%20%ED%8C%8C%EC%9D%B4%EB%84%90",
   lat:10,lng:95
 },
 {
@@ -683,38 +688,47 @@ const projects = [
   images:[
     {
       src:"images/seojeongpyo-2026-summary.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000217566800",
       description:translated("2026 요기오: 요약 기출 오엑스 · 2025.09","2026 Summary OX \u00b7 2025.09")
     },
     {
       src:"images/seojeongpyo-2026-general.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000218704746",
       description:translated("2026 단원별 기출문제집 1: 총론 · 2025.11","2026 Past Exams 1 \u00b7 2025.11")
     },
     {
       src:"https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791199301290.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000218888447",
       description:translated("2026 단원별 기출문제집 2: 각론 · 2025.12","2026 Past Exams 2 \u00b7 2025.12")
     },
     {
       src:"images/seojeongpyo-2026-mock12.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000219027229",
       description:translated("2026 동형모의고사 12회 · 2026.01","2026 Mock Exams (12) \u00b7 2026.01")
     },
     {
       src:"images/seojeongpyo-2026-practice.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000218981338",
       description:translated("2026 예상문제풀이 · 2026.01","2026 Practice Questions \u00b7 2026.01")
     },
     {
       src:"images/seojeongpyo-2026-2nd-practice.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000220238403",
       description:translated("2026 2차 시험대비 예상문제풀이 · 2026.06","2026 2nd Round Practice Questions \u00b7 2026.06")
     },
     {
       src:"images/seojeongpyo-2026-2nd-mock10.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000220340700",
       description:translated("2026 2차 대비 동형모의고사 10회 · 2026.06","2026 2nd Round Mock Exams (10) \u00b7 2026.06")
     },
     {
       src:"images/seojeongpyo-2027-summary.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000221384764",
       description:translated("2027 요기오: 요약 기출 오엑스 · 2026.09","2027 Summary OX \u00b7 2026.09")
     },
     {
       src:"images/seojeongpyo-2027-pastexams.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000221809343",
       description:translated("2027 기출문제집 · 2026.10","2027 Past Exams \u00b7 2026.10")
     }
   ],
@@ -1707,16 +1721,18 @@ function renderProjectText() {
 
 function updateProjectLink() {
   const link = byId("panelLink");
+  const item = activeProject ? getProjectImages(activeProject)[activeImageIndex] : null;
+  const url = (item && typeof item==="object" && item.link) || activeProject?.link;
 
-  if(!activeProject?.link) {
+  if(!url) {
     link.classList.remove("active");
     link.removeAttribute("href");
     link.textContent = "";
     return;
   }
 
-  link.href = activeProject.link;
-  link.textContent = activeProject.link;
+  link.href = url;
+  link.textContent = (/kyobobook/.test(url) ? "교보문고에서 보기 ↗  " : "링크 ↗  ")+url;
   link.classList.add("active");
 }
 
@@ -1826,6 +1842,7 @@ function nextSlide() {
 
   activeImageIndex = (activeImageIndex+1)%count;
   updateSlider();
+  updateProjectLink();
 
   if(imageLightbox.classList.contains("active")) {
     updateLightbox();
@@ -1840,6 +1857,7 @@ function previousSlide() {
 
   activeImageIndex = (activeImageIndex-1+count)%count;
   updateSlider();
+  updateProjectLink();
 
   if(imageLightbox.classList.contains("active")) {
     updateLightbox();
