@@ -106,6 +106,10 @@
   .sr-labrail .rt b { font-size: 10px; word-break: keep-all; }
 }
 
+/* 폰: 첫 화면 높이를 '실제로 보이는 높이'(주소창·하단 도구막대 제외)에 맞춤 — 100vh는 도구막대 뒤까지 잡혀 하단이 가려짐 */
+@media (max-width: 900px) {
+  .hero { height: 100vh; height: 100dvh; min-height: 0; }
+}
 /* 폰: 하단 LAB 6칸이 화면 안에 다 들어오도록 제목·지구본을 위로 올리고 조금 작게 */
 @media (max-width: 600px) {
   .hero .title { top: 8%; }
