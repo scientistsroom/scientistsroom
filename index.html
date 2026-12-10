@@ -260,8 +260,18 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lc-files{min-height:3em;margin-top:8px;font-size:8.5px;line-height:1.5;letter-spacing:.04em;opacity:.55}
 @media(max-width:900px){
 .lc-k,.lc-num{font-size:44px}
-.lab-grid{display:flex;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;border-left:0;gap:0}
-.lab-col{flex:0 0 82vw;height:560px;scroll-snap-align:start;border-left:1px solid rgba(255,255,255,.16)}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;gap:0;border-left:0;border-top:1px solid rgba(255,255,255,.16)}
+.lab-grid .lab-col{display:flex;aspect-ratio:1/1;height:auto;border-left:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);border-right:0}
+.lab-grid .lab-col:nth-child(2n){border-right:1px solid rgba(255,255,255,.16)}
+.lab-grid .lab-col:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2/1;border-right:1px solid rgba(255,255,255,.16)}
+.lab-grid .lc-name,.lab-grid .lc-unit,.lab-grid .lc-spec,.lab-grid .lc-cut,.lab-grid .lc-code,.lab-grid .lc-files,.lab-grid .lc-rule+.lc-unit+.lc-concept+.lc-rule{display:none}
+.lab-grid .lc-body{flex:1;width:100%;padding:12px;border-left:0}
+.lab-grid .lc-k,.lab-grid .lc-num{font-size:clamp(26px,8vw,44px)}
+.lab-grid .lc-rule{margin:10px 0 8px}
+.lab-grid .lc-concept{font-size:11px;opacity:.75}
+.lab-grid .lc-fig{padding:10px 0 0}
+.lab-grid .lc-fig svg{max-height:none}
+.lab-grid .lc-body::after{content:attr(data-name);margin-top:6px;font-size:9.5px;letter-spacing:.12em;opacity:.55}
 .lc-name{font-size:52px}
 .lab-caption span:nth-child(2){display:none}
 }
@@ -324,7 +334,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .reports-front::before{content:"";position:absolute;left:50%;bottom:22px;width:120px;height:8px;margin-left:-60px;border:1px solid rgba(255,255,255,.3);border-top:0;border-radius:0 0 8px 8px}
 .reports-label{display:flex;align-items:center;gap:14px;margin-top:-24px;padding:8px 14px;border-radius:3px;background:#f2e35a;color:#050505;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .reports-label i{font-style:normal;font-weight:500;opacity:.6}
-@media(max-width:900px){.rp-tab{width:72%;padding:2px 28px 0}.rp-a,.rp-b,.rp-lab .rp-a,.rp-lab .rp-b{font-size:13px}.reports-front{height:90px}}
+@media(max-width:900px){.reports-head{align-items:flex-start}.reports-meta{font-size:9px;white-space:nowrap}.reports-drawer{padding-top:40px}.rp-row{margin:0 calc(var(--inset,0px) * .3)}.rp-row:nth-child(odd) .rp-tab{left:3%!important}.rp-row:nth-child(even) .rp-tab{left:25%!important}.rp-tab{width:72%;padding:2px 28px 0}.rp-a,.rp-b,.rp-lab .rp-a,.rp-lab .rp-b{font-size:13px}.reports-front{height:90px}}
 #projectIndexPanel.lab-wide{width:100vw}
 @media(min-width:901px){
 #projectPanel.full{width:100vw;border-left:0;padding:38px 48px 40px;display:grid;grid-template-columns:minmax(320px,27%) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;column-gap:56px;overflow:hidden}
@@ -2067,6 +2077,7 @@ function buildLabColumn(lab) {
       '<span class="lc-files"></span>'+
     '</span>';
   col.querySelector(".lc-name").textContent = LAB_INFO[lab].name.toUpperCase();
+  col.querySelector(".lc-body").dataset.name = LAB_INFO[lab].name.toUpperCase()+" · "+String(items.length).padStart(2,"0")+" RECORDS";
   col.querySelector(".lc-num").textContent = lab;
   col.querySelector(".lc-unit").textContent = "RESEARCH UNIT · FIG. "+lab;
   col.querySelector(".lc-concept").textContent = tr(LAB_INFO[lab].concept);
