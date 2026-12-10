@@ -116,7 +116,7 @@
 .sr-title .sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; opacity: 1;
   font-size: .7em; letter-spacing: -.01em; margin-right: .1em; }
 .sr-title span { display: block; }
-.sr-title span:last-child { padding-left: 1.05em; }
+.sr-title span:last-child { padding-left: 0; }   /* 두 줄 모두 왼쪽 정렬 */
 .sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
 .sr-who small { font-size: 10px; letter-spacing: .14em; opacity: .7; }
 .sr-who i { height: 1px; background: currentColor; opacity: .7; }
