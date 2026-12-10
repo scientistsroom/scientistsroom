@@ -262,7 +262,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lab-mood:hover{background:transparent;color:#f5f5f5}
 .lab-mood .lc-k,.lab-mood .lc-num{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55)}
 @keyframes lmBlink{50%{opacity:0}}
-.lab-grid .lab-mood{overflow:hidden}
+.lab-grid .lab-mood{overflow:hidden;position:relative}
+.lab-grid .lab-mood .lc-body{position:relative;z-index:1}
 .lab-grid .lab-mood .lc-rule{margin:8px 0 6px}
 .lab-grid .lab-mood .lc-body{min-height:0}
 .lab-grid .lab-mood .lc-k,.lab-grid .lab-mood .lc-num{font-size:clamp(24px,7vw,40px)}
@@ -2180,6 +2181,7 @@ function buildLabMood() {
   el.className = "lab-col lab-mood";
   el.setAttribute("aria-hidden","true");
   el.innerHTML =
+    '<canvas class="wx-fx"></canvas>'+
     '<span class="lc-body">'+
       '<span class="lc-head"><span class="lc-k">LAB</span><span class="lc-num">06</span></span>'+
       '<span class="lc-rule"></span>'+
@@ -2203,6 +2205,7 @@ function buildLabMood() {
     $(".lm-hum").textContent = Math.round(w.relative_humidity_2m)+"%";
     $(".lm-feel").textContent = Math.round(w.apparent_temperature)+"°";
     $(".lm-wind").textContent = (Math.round(w.wind_speed_10m*10)/10)+" m/s";
+    if(!el._fx) { el._fx = true; startWxCanvas($(".wx-fx"),wxKind(w.weather_code,w.is_day),el); }
   };
   if(cityWx) paint(cityWx);
   fetchCityWeather().then(paint);
@@ -2279,10 +2282,14 @@ function startWxCanvas(canvas,kind,host) {
   let w=0,h=0,dpr=Math.min(2,window.devicePixelRatio||1);
   const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w*dpr; canvas.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); };
   size();
-  const n = {drizzle:70,rain:120,storm:150,snow:60,fog:6,cloud:5,clear:1,night:40}[kind]||0;
-  const P = Array.from({length:n},() => ({x:Math.random(),y:Math.random(),v:Math.random(),s:Math.random()}));
-  let seeded = false;
-  const seed = () => { P.forEach(p => { p.x = Math.random()*w; p.y = Math.random()*h; }); seeded = true; };
+  const base = {drizzle:70,rain:120,storm:150,snow:60,fog:6,cloud:5,clear:1,night:40}[kind]||0;
+  let P = [], seeded = false;
+  const seed = () => {
+    const f = Math.min(1,Math.max(0.35,(w*h)/165000));
+    const n = (kind==="fog"||kind==="cloud"||kind==="clear") ? base : Math.round(base*f);
+    P = Array.from({length:n},() => ({x:Math.random()*w,y:Math.random()*h,v:Math.random(),s:Math.random()}));
+    seeded = true;
+  };
   let flash = 0, t0 = performance.now();
   const frame = now => {
     if(!host.isConnected) return;
