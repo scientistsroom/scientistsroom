@@ -62,9 +62,12 @@
   .lab-col .lc-fig svg *, .lab-col:hover .lc-fig svg * { animation: none !important; transition: none !important; }
 }
 
-/* ================= ABOUT — 연구 기록 책장 ================= */
-#srAbout { --ink: #f5f5f5; --paper: #f5f5f5; --spine-ink: #050505; --line: rgba(255,255,255,.22);
-  color: var(--ink); padding-bottom: 40px; }
+/* ================= ABOUT — 연구 기록 책장 (전체 화면) ================= */
+#aboutPanel.sr-full { width: 100vw; border-right: 0; }
+#aboutPanel.sr-full .about-header { padding-left: clamp(24px, 5vw, 72px); padding-right: clamp(24px, 5vw, 72px); }
+#aboutPanel.sr-full .about-scroll { padding: 40px clamp(24px, 5vw, 72px) 80px; overflow-x: hidden; }
+#srAbout { --ink: #f5f5f5; --paper: #f5f5f5; --spine-ink: #050505; --line: rgba(255,255,255,.2);
+  color: var(--ink); padding-bottom: 50px; }
 #aboutScroll.sr-on > .about-name,
 #aboutScroll.sr-on > .about-role,
 #aboutScroll.sr-on > .about-intro,
@@ -72,74 +75,77 @@
 .sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; font-weight: 400; }
 
 /* 헤더 */
-.sr-hero { padding: 8px 0 34px; }
-.sr-title { margin: 0; font-weight: 400; letter-spacing: -.045em; line-height: .86; font-size: clamp(46px, 11vw, 78px); }
-.sr-title .sr-serif { font-size: .72em; letter-spacing: -.01em; margin-right: .12em; }
+.sr-hero { padding: 10px 0 70px; }
+.sr-hero-info { max-width: 620px; margin: 44px 0 0 auto; }
+.sr-title { margin: 0; font-weight: 400; letter-spacing: -.05em; line-height: .84; font-size: clamp(52px, 10vw, 168px); }
+.sr-title .sr-serif { font-size: .7em; letter-spacing: -.01em; margin-right: .1em; }
 .sr-title span { display: block; }
 .sr-title span:last-child { padding-left: 1.05em; }
-.sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-top: 30px; }
-.sr-who small { font-size: 9px; letter-spacing: .12em; opacity: .7; }
+.sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+.sr-who small { font-size: 10px; letter-spacing: .14em; opacity: .7; }
 .sr-who i { height: 1px; background: currentColor; opacity: .7; }
-.sr-who b { font-weight: 400; font-size: 26px; letter-spacing: -.03em; }
-.sr-role { margin: 6px 0 0; text-align: right; font-size: 12px; opacity: .75; }
-.sr-intro { margin: 22px 0 0; font-size: 12.5px; line-height: 1.75; opacity: .82; }
+.sr-who b { font-weight: 400; font-size: clamp(24px, 3vw, 40px); letter-spacing: -.03em; }
+.sr-role { margin: 8px 0 0; text-align: right; font-size: 12px; opacity: .75; letter-spacing: .04em; }
+.sr-intro { margin: 26px 0 0; font-size: 13px; line-height: 1.8; opacity: .8; }
+.sr-index { display: grid; grid-template-columns: 70px 1fr auto; font-size: 10px; letter-spacing: .12em; opacity: .6;
+  padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 
-/* 표 */
-.sr-table-head { display: grid; grid-template-columns: 54px 1fr; font-size: 9px; letter-spacing: .1em; opacity: .6;
-  padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-top: 12px; }
-.sr-row { display: grid; grid-template-columns: 54px 1fr; padding: 22px 0 8px; border-bottom: 1px solid var(--line); }
-.sr-no { font-size: 22px; line-height: 1; }
-.sr-row h3 { margin: 0 0 4px; font-size: 21px; font-weight: 400; letter-spacing: -.02em; }
-.sr-row h3 + small { display: block; font-size: 9px; letter-spacing: .12em; opacity: .55; margin-bottom: 12px; }
-.sr-items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
-.sr-item { display: grid; grid-template-columns: 30px 1fr; padding: 9px 0 10px; border-top: 1px solid rgba(255,255,255,.12);
-  font-size: 11.5px; line-height: 1.45; }
-.sr-item em { font-style: normal; font-size: 9.5px; opacity: .55; padding-top: 2px; }
-.sr-item strong { display: block; font-weight: 500; }
-.sr-item span { display: block; opacity: .62; }
-.sr-item time { display: block; font-size: 9.5px; opacity: .45; margin-top: 3px; letter-spacing: .02em; }
-.sr-courses { font-size: 11.5px; line-height: 1.7; opacity: .75; }
-
-/* 책장 */
-.sr-shelf-head { display: flex; justify-content: space-between; align-items: flex-end; margin: 54px 0 14px; }
-.sr-shelf-head h3 { margin: 0; font-weight: 400; font-size: 34px; letter-spacing: -.04em; line-height: .9; }
-.sr-shelf-head small { font-size: 9px; letter-spacing: .12em; opacity: .6; text-align: right; line-height: 1.6; }
-.sr-shelf { display: flex; align-items: flex-end; gap: 5px; border-bottom: 1px solid var(--ink);
-  padding: 30px 4px 0; margin-bottom: 26px; min-height: 140px; }
+/* 칸(섹션)마다 한 단의 책장 */
+.sr-sec { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 0 20px; padding-top: 46px; }
+.sr-no { font-size: clamp(24px, 2.6vw, 34px); line-height: 1; grid-row: span 2; }
+.sr-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+.sr-sec-head h3 { margin: 0; font-weight: 400; font-size: clamp(24px, 3vw, 44px); letter-spacing: -.035em; line-height: .95; }
+.sr-sec-head small { font-size: 10px; letter-spacing: .12em; opacity: .55; text-align: right; line-height: 1.6; white-space: nowrap; }
+.sr-shelves { grid-column: 2; }
+.sr-shelf { display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--ink);
+  padding: 34px 4px 0; min-height: 120px; }
+.sr-shelf + .sr-shelf { margin-top: 18px; }
 .sr-book { position: relative; flex: none; background: var(--paper); color: var(--spine-ink); cursor: pointer;
   border: 0; padding: 0; font: inherit; text-align: left;
   transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
-.sr-book:hover, .sr-book:focus-visible, .sr-book.is-on { transform: translateY(-14px) rotate(var(--r, 0deg)); outline: none; }
-.sr-book.lean { transform: rotate(var(--r)); transform-origin: 0 100%; margin-right: 26px; }
-.sr-book.lean:hover, .sr-book.lean.is-on { transform: translateY(-14px) rotate(var(--r)); }
+.sr-book:hover, .sr-book:focus-visible, .sr-book.is-on { transform: translateY(-14px); outline: none; }
+.sr-book.lean { transform: rotate(var(--r)); transform-origin: 0 100%; margin-right: 30px; }
+.sr-book.lean:hover, .sr-book.lean:focus-visible, .sr-book.lean.is-on { transform: translateY(-14px) rotate(var(--r)); }
 .sr-spine { width: var(--w); height: var(--h); display: flex; flex-direction: column; justify-content: space-between;
   align-items: center; padding: 10px 0 8px; box-sizing: border-box; overflow: hidden; }
-.sr-spine .t { writing-mode: vertical-rl; text-orientation: sideways; font-size: var(--fs); letter-spacing: -.02em;
-  line-height: 1.05; white-space: nowrap; max-height: calc(var(--h) - 92px); overflow: hidden; text-overflow: ellipsis; }
-.sr-spine .c { writing-mode: vertical-rl; text-orientation: sideways; font-size: 8.5px; letter-spacing: .06em; }
+.sr-cols { display: flex; flex-direction: row-reverse; gap: 4px; max-height: calc(var(--h) - 96px); overflow: hidden; }
+.sr-spine .t, .sr-spine .s, .sr-spine .c { writing-mode: vertical-rl; text-orientation: sideways; white-space: nowrap; }
+.sr-spine .t { font-size: var(--fs); letter-spacing: -.02em; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
+.sr-spine .s { font-size: 9.5px; line-height: 1.1; opacity: .7; overflow: hidden; text-overflow: ellipsis; }
+.sr-spine .c { font-size: 8.5px; letter-spacing: .06em; }
 .sr-spine .n { font-size: 15px; line-height: 1; font-weight: 500; }
 .sr-bar { width: 62%; height: 18px; background: repeating-linear-gradient(90deg, #050505 0 var(--b1), transparent var(--b1) var(--b2)); }
-.sr-stack { display: flex; flex-direction: column; gap: 4px; margin-left: auto; align-self: flex-end; }
-.sr-book.flat .sr-spine { width: var(--w); height: var(--h); flex-direction: row; padding: 0 10px; }
-.sr-book.flat .t, .sr-book.flat .c { writing-mode: horizontal-tb; max-height: none; max-width: calc(var(--w) - 70px); }
-.sr-book.flat .t { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-.sr-book.flat:hover, .sr-book.flat.is-on { transform: translateX(-10px); }
-.sr-readout { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; margin-top: -10px;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .04em; min-height: 18px; }
-.sr-readout b { font-weight: 500; }
+.sr-stack { display: flex; flex-direction: column; gap: 4px; align-self: flex-end; }
+.sr-stack.end { margin-left: auto; }
+.sr-book.flat .sr-spine { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; }
+.sr-book.flat .sr-cols { flex-direction: row; align-items: baseline; gap: 10px; max-height: none; min-width: 0; }
+.sr-book.flat .t, .sr-book.flat .s { writing-mode: horizontal-tb; }
+.sr-book.flat .t { font-size: 13px; }
+.sr-book.flat .c { writing-mode: horizontal-tb; margin-left: auto; }
+.sr-book.flat:hover, .sr-book.flat:focus-visible, .sr-book.flat.is-on { transform: translateX(10px); }
+.sr-readout { grid-column: 2; display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; margin-top: 0;
+  border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .03em; line-height: 1.6; min-height: 18px; }
+.sr-readout b { font-weight: 500; white-space: nowrap; }
 .sr-readout span { opacity: .65; text-align: right; }
 
 /* 책이 위에서 떨어져 쌓이는 등장 */
 .sr-shelf .sr-book { opacity: 0; }
 .sr-shelf.in .sr-book { animation: srDrop .75s cubic-bezier(.3, 1.25, .5, 1) var(--d) both; }
 @keyframes srDrop {
-  0%   { opacity: 0; translate: 0 -260px; }
+  0%   { opacity: 0; translate: 0 -240px; }
   60%  { opacity: 1; }
   100% { opacity: 1; translate: 0 0; }
 }
-@media (max-width: 560px) {
-  .sr-items { grid-template-columns: 1fr; }
-  .sr-table-head, .sr-row { grid-template-columns: 40px 1fr; }
+@media (max-width: 900px) {
+  .sr-hero { padding-bottom: 50px; }
+  .sr-hero-info { margin-top: 34px; }
+  .sr-shelves, .sr-readout { grid-column: 1 / -1; }
+  .sr-sec, .sr-index { grid-template-columns: 44px minmax(0, 1fr); }
+  .sr-index span:last-child { display: none; }
+  .sr-sec-head { flex-direction: column; gap: 6px; }
+  .sr-sec-head small { text-align: left; }
+  .sr-readout { flex-direction: column; gap: 4px; }
+  .sr-readout span { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .sr-shelf.in .sr-book { animation: none; opacity: 1; } }
 `;
@@ -252,69 +258,76 @@
 })();
 
 /* ================= ABOUT — 연구 기록 책장 ================= */
+/* 기존 About 내용(경력·강의·수업·활동)을 읽어 섹션마다 한 단의 책장으로 꽂음. 프로젝트 섹션은 제외.
+   내용 수정은 index.html의 원래 데이터에서 하면 그대로 반영됩니다. */
 (function () {
   function txt(el) { return el ? el.innerText.trim() : ''; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   function pad(n) { return String(n).padStart(2, '0'); }
 
-  // 기존 About 내용 읽기 (내용 수정은 원래 HTML에서 하면 그대로 반영됨)
   function read(scroll) {
     var secs = [].slice.call(scroll.querySelectorAll(':scope > .about-section')).map(function (s) {
       var title = txt(s.querySelector('.about-section-title')).replace(/^\d+\.\s*/, '');
-      return {
-        title: title, meta: txt(s.querySelector('.about-section-meta')),
-        entries: [].slice.call(s.querySelectorAll('.about-entry')).map(function (e) {
-          var body = e.children[1] || e;
-          return { date: txt(e.querySelector('.about-entry-date')), title: txt(body.children[0]), desc: txt(body.children[1]) };
-        }),
-        groups: [].slice.call(s.querySelectorAll('.course-group')).map(function (g) {
-          var l = g.innerText.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-          return { title: l[0].replace(/^\d+\.\s*/, ''), meta: l[1] || '', body: l.slice(2).join(' ') };
-        })
-      };
-    });
+      var items = [].slice.call(s.querySelectorAll('.about-entry')).map(function (e) {
+        var body = e.children[1] || e;
+        return { date: txt(e.querySelector('.about-entry-date')), title: txt(body.children[0]), desc: txt(body.children[1]) };
+      });
+      [].slice.call(s.querySelectorAll('.course-group')).forEach(function (g) {
+        items.push({ title: txt(g.querySelector('.course-title')).replace(/^\d+\.\s*/, ''),
+                     desc: txt(g.querySelector('.course-list')), date: txt(g.querySelector('.course-count')) });
+      });
+      return { title: title, meta: txt(s.querySelector('.about-section-meta')), items: items };
+    }).filter(function (s) { return s.items.length && !/project/i.test(s.title); });
     return { name: txt(scroll.querySelector('.about-name')), role: txt(scroll.querySelector('.about-role')),
              intro: txt(scroll.querySelector('.about-intro')), secs: secs };
   }
 
-  function row(no, sec) {
-    var items = sec.groups.length
-      ? sec.groups.map(function (g, i) {
-          return '<div class="sr-item"><em>[' + pad(i + 1) + ']</em><div><strong>' + esc(g.title) + '</strong><span>' + esc(g.body) + '</span><time>' + esc(g.meta) + '</time></div></div>';
-        })
-      : sec.entries.map(function (e, i) {
-          return '<div class="sr-item"><em>[' + pad(i + 1) + ']</em><div><strong>' + esc(e.title) + '</strong>' +
-                 (e.desc ? '<span>' + esc(e.desc) + '</span>' : '') + '<time>' + esc(e.date) + '</time></div></div>';
-        });
-    return '<div class="sr-row"><div class="sr-no sr-serif">(' + pad(no) + ')</div><div><h3>' + esc(sec.title.toUpperCase()) +
-           '</h3><small>' + esc(sec.meta) + '</small><div class="sr-items">' + items.join('') + '</div></div></div>';
+  function prefix(title) {
+    var w = title.replace(/[^A-Za-z ]/g, '').trim().split(/\s+/)[0] || 'REC';
+    return w.slice(0, 3).toUpperCase();
   }
 
-  function book(p, i, flat) {
-    var h = hash(p.title);
-    var len = p.title.length;
-    var w = flat ? 118 + (h % 34) : 32 + Math.min(22, Math.round(len * 1.1)) + (h % 8);
-    var ht = flat ? 26 + (h % 6) : Math.min(330, 190 + len * 6 + (h % 50));
-    var fs = flat ? 13 : (len > 14 ? 13 : len > 9 ? 15 : 18);
+  function book(it, code, n, d, flat, wide, k, maxW) {
+    var h = hash(it.title + it.desc);
+    var len = it.title.length;
+    var short = it.desc.split(/[\n·]/)[0].trim();
+    var w = flat ? (wide ? 320 : 150) + (h % 70) : (40 + Math.min(20, Math.round(len * .9)) + (h % 10)) * k;
+    var ht = flat ? 30 + (h % 6) : Math.min(340, 200 + len * 6 + (h % 60)) * k;
+    if (flat && maxW) w = Math.min(w, maxW);
+    w = Math.round(w); ht = Math.round(ht);
+    var fs = flat ? 13 : (len > 14 ? 13 : len > 8 ? 15 : 18);
     var b1 = 1 + (h % 2), b2 = b1 + 2 + (h % 3);
-    var code = 'P-' + String(i + 1).padStart(3, '0');
-    return '<button class="sr-book' + (flat ? ' flat' : '') + '" style="--w:' + w + 'px;--h:' + ht + 'px;--fs:' + fs + 'px;--d:' + (i * 70) + 'ms"' +
-      ' data-t="' + esc(p.title) + '" data-s="' + esc(p.desc) + '" data-d="' + esc(p.date) + '" data-c="' + code + '">' +
-      '<span class="sr-spine"><span class="n">' + pad(i + 1) + '</span><span class="t">' + esc(p.title) + '</span>' +
-      (flat ? '' : '<span class="c">' + code + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>') +
+    return '<button class="sr-book' + (flat ? ' flat' : '') + '" style="--w:' + w + 'px;--h:' + ht + 'px;--fs:' + fs + 'px;--d:' + d + 'ms"' +
+      ' data-t="' + esc(it.title) + '" data-s="' + esc(it.desc) + '" data-d="' + esc(it.date) + '" data-c="' + code + '">' +
+      '<span class="sr-spine"><span class="n">' + pad(n) + '</span>' +
+      '<span class="sr-cols"><span class="t">' + esc(it.title) + '</span>' + (short ? '<span class="s">' + esc(short) + '</span>' : '') + '</span>' +
+      (flat ? '<span class="c">' + code + '</span>' : '<span class="c">' + code + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>') +
       '</span></button>';
   }
 
-  function shelves(projects, width) {
-    var perRow = Math.max(4, Math.floor((width - 200) / 54));   // 오른쪽엔 눕힌 책 2권
-    var out = '', i = 0;
-    while (i < projects.length) {
-      var stand = projects.slice(i, i + perRow), flats = projects.slice(i + perRow, i + perRow + 2);
-      var html = stand.map(function (p, k) { return book(p, i + k, false); });
-      if (stand.length > 3) html[html.length - 1] = html[html.length - 1].replace('class="sr-book"', 'class="sr-book lean" ').replace('style="', 'style="--r:' + (10 + (hash(stand[stand.length - 1].title) % 8)) + 'deg;');
-      var stack = flats.map(function (p, k) { return book(p, i + perRow + k, true); }).join('');
-      out += '<div class="sr-shelf">' + html.join('') + (stack ? '<div class="sr-stack">' + stack + '</div>' : '') + '</div>';
+  // 한 섹션 = 한 단(넘치면 다음 단). 항목이 2개 이하면 눕혀서 쌓고, 많으면 세우고 끝은 기울임
+  function shelves(sec, pre, width) {
+    var n = sec.items.length, out = '';
+    var k = width > 1100 ? 1.22 : width < 500 ? .86 : 1;   // 화면 폭에 따라 책 크기
+    function code(i) { return pre + '-' + String(i + 1).padStart(3, '0'); }
+    if (n <= 2) {
+      var stack = sec.items.map(function (it, i) { return book(it, code(i), i + 1, i * 90, true, true, k, width - 8); }).join('');
+      return '<div class="sr-shelf"><div class="sr-stack">' + stack + '</div></div>';
+    }
+    var perRow = Math.max(3, Math.floor((width - (width > 600 ? 230 : 40)) / (66 * k)));
+    var i = 0;
+    while (i < n) {
+      var stand = sec.items.slice(i, i + perRow);
+      var flats = width > 600 ? sec.items.slice(i + perRow, i + perRow + 2) : [];
+      var html = stand.map(function (it, j) { return book(it, code(i + j), i + j + 1, (i + j) * 70, false, false, k); });
+      if (stand.length >= 4) {
+        var last = stand[stand.length - 1];
+        html[html.length - 1] = html[html.length - 1].replace('class="sr-book"', 'class="sr-book lean"')
+          .replace('style="', 'style="--r:' + (9 + (hash(last.title) % 8)) + 'deg;');
+      }
+      var st = flats.map(function (it, j) { return book(it, code(i + perRow + j), i + perRow + j + 1, (i + perRow + j) * 70, true, false, k); }).join('');
+      out += '<div class="sr-shelf">' + html.join('') + (st ? '<div class="sr-stack end">' + st + '</div>' : '') + '</div>';
       i += perRow + flats.length;
     }
     return out;
@@ -323,57 +336,57 @@
   function build(scroll) {
     var d = read(scroll);
     if (!d.secs.length) return;
-    var projIdx = -1;
-    d.secs.forEach(function (s, i) { if (/project/i.test(s.title)) projIdx = i; });
-    var proj = projIdx > -1 ? d.secs[projIdx] : null;
-    var rows = d.secs.filter(function (s, i) { return i !== projIdx; });
-    var total = d.secs.reduce(function (n, s) { return n + s.entries.length; }, 0);
+    var panel = document.getElementById('aboutPanel');
+    if (panel) panel.classList.add('sr-full');
+    var total = d.secs.reduce(function (n, s) { return n + s.items.length; }, 0);
 
     var root = document.createElement('div');
     root.id = 'srAbout';
     root.innerHTML =
       '<header class="sr-hero"><h1 class="sr-title"><span><em class="sr-serif">the</em>RESEARCH</span><span>RECORDS</span></h1>' +
-      '<div class="sr-who"><small>RESEARCHER</small><i></i><b>(' + esc(d.name.replace(/\.$/, '').toUpperCase()) + ')</b></div>' +
-      '<p class="sr-role">' + esc(d.role) + '</p>' + (d.intro ? '<p class="sr-intro">' + esc(d.intro) + '</p>' : '') + '</header>' +
-      '<div class="sr-table-head"><span>№</span><span>Record</span></div>' +
-      rows.map(function (s, i) { return row(i + 1, s); }).join('') +
-      (proj ? '<div class="sr-shelf-head"><h3><em class="sr-serif">the</em> Shelf</h3><small>' + esc(proj.meta) + '<br>' +
-        pad(proj.entries.length) + ' VOLUMES · ' + total + ' RECORDS</small></div><div class="sr-shelves"></div>' +
-        '<div class="sr-readout"><b>● PICK A VOLUME</b><span>HOVER / TAP</span></div>' : '');
+      '<div class="sr-hero-info"><div class="sr-who"><small>RESEARCHER</small><i></i><b>(' + esc(d.name.replace(/\.$/, '').toUpperCase()) + ')</b></div>' +
+      '<p class="sr-role">' + esc(d.role) + '</p>' + (d.intro ? '<p class="sr-intro">' + esc(d.intro) + '</p>' : '') + '</div></header>' +
+      '<div class="sr-index"><span>№</span><span>RECORD SHELVES</span><span>' + pad(d.secs.length) + ' SHELVES · ' + total + ' VOLUMES</span></div>' +
+      d.secs.map(function (s, i) {
+        return '<section class="sr-sec" data-i="' + i + '"><div class="sr-no sr-serif">(' + pad(i + 1) + ')</div>' +
+          '<div class="sr-sec-head"><h3>' + esc(s.title.toUpperCase()) + '</h3><small>' + esc(s.meta) + ' · ' + pad(s.items.length) + ' VOLUMES</small></div>' +
+          '<div class="sr-shelves"></div><div class="sr-readout"><b>● PICK A VOLUME</b><span>HOVER / TAP</span></div></section>';
+      }).join('');
 
     var contact = scroll.querySelector(':scope > .about-contact');
     scroll.insertBefore(root, contact || null);
     scroll.classList.add('sr-on');
 
-    if (!proj) return;
-    var wrap = root.querySelector('.sr-shelves'), readout = root.querySelector('.sr-readout');
-    var lastW = 0;
-    function layout() {
-      var w = wrap.getBoundingClientRect().width || 600;
-      if (Math.abs(w - lastW) < 30) return;
-      lastW = w;
-      wrap.innerHTML = shelves(proj.entries, w);
-      observe();
-    }
-    function show(b) {
-      readout.innerHTML = '<b>● ' + esc(b.dataset.c) + ' · ' + esc(b.dataset.t) + '</b><span>' + esc(b.dataset.s || '') + ' · ' + esc(b.dataset.d) + '</span>';
-    }
-    function reset() { readout.innerHTML = '<b>● PICK A VOLUME</b><span>HOVER / TAP</span>'; }
-    wrap.addEventListener('mouseover', function (e) { var b = e.target.closest('.sr-book'); if (b) show(b); });
-    wrap.addEventListener('mouseleave', reset);
-    wrap.addEventListener('click', function (e) {
-      var b = e.target.closest('.sr-book'); if (!b) return;
-      wrap.querySelectorAll('.is-on').forEach(function (x) { if (x !== b) x.classList.remove('is-on'); });
-      b.classList.toggle('is-on'); b.classList.contains('is-on') ? show(b) : reset();
-    });
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { root: scroll, threshold: .25 }) : null;
-    function observe() { wrap.querySelectorAll('.sr-shelf').forEach(function (s) { io ? io.observe(s) : s.classList.add('in'); }); }
-    layout();
-    window.addEventListener('resize', layout);
-    // 패널이 닫혀 있다가 열릴 때 폭 다시 계산
-    new ResizeObserver(layout).observe(wrap);
+    }, { root: scroll, threshold: .2 }) : null;
+
+    [].slice.call(root.querySelectorAll('.sr-sec')).forEach(function (secEl) {
+      var sec = d.secs[+secEl.dataset.i], pre = prefix(sec.title);
+      var wrap = secEl.querySelector('.sr-shelves'), readout = secEl.querySelector('.sr-readout');
+      var lastW = 0;
+      function layout() {
+        var w = wrap.getBoundingClientRect().width;
+        if (!w || Math.abs(w - lastW) < 40) return;
+        lastW = w;
+        wrap.innerHTML = shelves(sec, pre, w);
+        wrap.querySelectorAll('.sr-shelf').forEach(function (s) { io ? io.observe(s) : s.classList.add('in'); });
+      }
+      function show(b) {
+        readout.innerHTML = '<b>● ' + esc(b.dataset.c) + ' · ' + esc(b.dataset.t) + '</b><span>' +
+          esc((b.dataset.s || '').replace(/\n/g, ' · ')) + (b.dataset.d ? ' — ' + esc(b.dataset.d) : '') + '</span>';
+      }
+      function reset() { readout.innerHTML = '<b>● PICK A VOLUME</b><span>HOVER / TAP</span>'; }
+      wrap.addEventListener('mouseover', function (e) { var b = e.target.closest('.sr-book'); if (b) show(b); });
+      wrap.addEventListener('mouseleave', function () { if (!wrap.querySelector('.is-on')) reset(); });
+      wrap.addEventListener('click', function (e) {
+        var b = e.target.closest('.sr-book'); if (!b) return;
+        wrap.querySelectorAll('.is-on').forEach(function (x) { if (x !== b) x.classList.remove('is-on'); });
+        b.classList.toggle('is-on'); b.classList.contains('is-on') ? show(b) : reset();
+      });
+      if ('ResizeObserver' in window) new ResizeObserver(layout).observe(wrap);
+      layout();
+    });
   }
 
   function init() {
@@ -387,4 +400,24 @@
     if (scroll && !scroll.querySelector('#srAbout') && scroll.querySelector(':scope > .about-section')) build(scroll);
   }).observe(document.body, { childList: true, subtree: true });
   init();
+})();
+
+/* ================= SR SPACETIME — 터치 기기: 첫 탭은 미리보기, 같은 점 두 번째 탭에 열기 ================= */
+(function () {
+  if (!window.matchMedia('(hover: none)').matches) return;
+  var armed = null;
+  document.addEventListener('click', function (e) {
+    var rec = e.target.closest && e.target.closest('.tc-rec');
+    if (!rec) { armed = null; return; }
+    if (armed !== rec) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      armed = rec;
+      rec.dispatchEvent(new MouseEvent('mouseenter'));
+      rec.parentNode.querySelectorAll('.tc-rec.on').forEach(function (g) { if (g !== rec) g.classList.remove('on'); });
+      rec.classList.add('on');
+      setTimeout(function () { rec.classList.add('on'); }, 30);   // 탭 직후 blur로 꺼지는 강조 유지
+    } else {
+      armed = null;
+    }
+  }, true);
 })();
