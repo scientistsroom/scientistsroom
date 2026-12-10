@@ -94,6 +94,21 @@
   .sr-labrail .rt b { font-size: 10px; word-break: keep-all; }
 }
 
+/* 폰: 하단 LAB 6칸이 화면 안에 다 들어오도록 제목·지구본을 위로 올리고 조금 작게 */
+@media (max-width: 600px) {
+  .hero .title { top: 8%; }
+  #earthWrap { top: 39%; width: 64vw; height: 64vw; }
+  .guide-circle { top: 39%; width: 82vw; }
+  .hero .bottom { bottom: max(16px, env(safe-area-inset-bottom)); gap: 16px; }
+  .hero .bottom .item p { font-size: 9.5px; }
+}
+@media (max-width: 600px) and (max-height: 720px) {   /* 주소창 때문에 세로가 짧은 폰 */
+  .hero .title { top: 7.5%; }
+  #earthWrap { top: 35%; width: 56vw; height: 56vw; }
+  .guide-circle { top: 35%; width: 72vw; }
+  .hero .bottom .item p { display: none; }
+}
+
 /* ================= ABOUT — 연구 기록 책장 (전체 화면) ================= */
 #aboutPanel.sr-full { width: 100vw; border-right: 0; }
 #aboutPanel.sr-full .about-header { padding-left: clamp(24px, 5vw, 72px); padding-right: clamp(24px, 5vw, 72px); }
@@ -202,6 +217,8 @@
 @media (prefers-reduced-motion: reduce) { .sr-shelf.in .sr-book { animation: none; opacity: 1; } }
 `;
   document.head.appendChild(css);
+  // 지구본 크기가 CSS로 바뀌었으니 캔버스 크기 다시 계산
+  setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0);
 })();
 
 /* ================= LAB 아이콘 hover ================= */
