@@ -63,7 +63,7 @@
   -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sr-card .sr-cat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-card .sr-img { aspect-ratio: 4 / 3; }
-.sr-card .sr-img img { object-fit: cover; padding: 0; }   /* 모든 사진이 같은 틀을 꽉 채우도록 */
+.sr-card .sr-img img { object-fit: contain; padding: 8px; }   /* 틀 크기는 같게, 작품은 잘리지 않게 전체 표시 */
 @media (max-width: 900px) {
   .sr-card .sr-no { font-size: 30px; }
   .sr-card .sr-title { font-size: 18px; }
@@ -652,4 +652,199 @@
     build();
     if (!document.querySelector('.sr-labrail') && tries++ < 40) setTimeout(wait, 150);
   })();
+})();
+
+/* ================= LAB 상세 — 돌아가기·다른 LAB으로 이동 ================= */
+/* 상세 화면 위에 [← ALL LABS | LAB 01~05 | 이전·다음] 띠를 두고,
+   휴대폰 뒤로가기·ESC도 사이트를 떠나지 않고 한 단계씩 돌아오게 함 */
+(function () {
+  var list = document.getElementById('projectIndexList');
+  var idx = document.getElementById('projectIndexPanel');
+  var panel = document.getElementById('projectPanel');
+  var backP = document.getElementById('backPanel');
+  if (!list || !idx) return;
+
+  var st = document.createElement('style');
+  st.textContent = `
+.sr-labnav { display: flex; align-items: stretch; gap: 0; margin: 16px 0 0; border: 1px solid rgba(255,255,255,.2);
+  font-size: 11px; letter-spacing: .06em; }
+.sr-labnav button { appearance: none; border: 0; background: transparent; color: #f5f5f5; font: inherit; letter-spacing: inherit;
+  cursor: pointer; padding: 12px 16px; white-space: nowrap; transition: background .25s, color .25s; }
+.sr-labnav button:hover, .sr-labnav button:focus-visible { background: rgba(255,255,255,.12); outline: none; }
+.sr-labnav .ln-all { border-right: 1px solid rgba(255,255,255,.2); font-weight: 500; }
+.sr-labnav .ln-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sr-labnav .ln-tabs::-webkit-scrollbar { display: none; }
+.sr-labnav .ln-tab { flex: 1 0 auto; text-align: left; border-right: 1px solid rgba(255,255,255,.12); opacity: .6; }
+.sr-labnav .ln-tab small { display: block; font-size: 9px; opacity: .7; margin-bottom: 3px; }
+.sr-labnav .ln-tab.on { background: #f5f5f5; color: #050505; opacity: 1; cursor: default; }
+.sr-labnav .ln-tab:not(.on):hover { opacity: 1; }
+.sr-labnav .ln-step { border-left: 1px solid rgba(255,255,255,.2); font-size: 14px; padding: 12px 18px; }
+.sr-labnav .ln-step:disabled { opacity: .25; cursor: default; background: transparent; }
+.lab-caption .lab-back { display: none; }
+/* 상세 높이: 화면 안에 카드 아래(사진·하단 줄)까지 다 들어오게 */
+.lab-detail { height: max(380px, calc(100dvh - 214px - 92px - 72px)); }
+.lab-detail { position: relative; }
+.sr-track { cursor: grab; scroll-behavior: smooth; }
+.sr-track.drag { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+.sr-track.drag .sr-card { pointer-events: none; }
+.sr-card { min-height: 0; }
+/* 카드 넘기기 화살표 + 진행 막대 */
+.sr-tnav { position: absolute; right: 0; bottom: -44px; display: flex; align-items: center; gap: 14px; font-size: 10px;
+  letter-spacing: .08em; color: rgba(255,255,255,.55); }
+.sr-tnav .bar { width: 160px; height: 2px; background: rgba(255,255,255,.15); position: relative; overflow: hidden; }
+.sr-tnav .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: #f5f5f5; }
+.sr-tnav button { appearance: none; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%;
+  background: #050505; color: #f5f5f5; font: inherit; font-size: 15px; cursor: pointer; transition: background .2s, color .2s; }
+.sr-tnav button:hover { background: #f5f5f5; color: #050505; }
+.sr-tnav button:disabled { opacity: .25; cursor: default; background: #050505; color: #f5f5f5; }
+.lab-detail { margin-bottom: 72px; }   /* 작은 기존 버튼 대신 아래 띠의 큰 버튼 사용 */
+@media (max-width: 900px) {
+  .lab-detail { height: auto; }
+  .sr-track { cursor: auto; height: auto; }
+  .sr-card .sr-img { margin-top: 18px; }
+  .sr-tnav { position: static; justify-content: flex-end; margin-top: 12px; }
+  .sr-tnav .bar { flex: 1; width: auto; }
+  .lab-detail { margin-bottom: 40px; }
+  .sr-labnav { flex-wrap: wrap; }
+  .sr-labnav .ln-all { flex: 1; text-align: left; padding: 14px 14px; font-size: 12px; }
+  .sr-labnav .ln-step { padding: 14px 18px; }
+  .sr-labnav .ln-tabs { order: 3; flex-basis: 100%; border-top: 1px solid rgba(255,255,255,.2); }
+  .sr-labnav .ln-tab { flex: 0 0 auto; padding: 10px 14px; }
+}`;
+  document.head.appendChild(st);
+
+  function cur() {
+    var m = (list.querySelector('.lab-detail .lab-col .lc-num') || {}).textContent;
+    return m ? m.trim() : null;
+  }
+  function labs() {   // LAB 번호·이름 목록 (상세 화면의 문구와 메인 띠에서)
+    var out = [];
+    document.querySelectorAll('.sr-labrail button').forEach(function (b) {
+      var n = (b.querySelector('small') || {}).textContent || '';
+      n = n.replace(/\D/g, '');
+      if (n && n !== '06') out.push({ n: n, name: b.querySelector('b').textContent });
+    });
+    if (!out.length) ['01', '02', '03', '04', '05'].forEach(function (n) { out.push({ n: n, name: '' }); });
+    return out;
+  }
+  function allLabs() { var b = list.querySelector('.lab-caption .lab-back'); if (b) b.click(); }
+  function go(num) {
+    if (num === cur()) return;
+    allLabs();   // 전체 목록으로 돌아간 뒤 해당 LAB을 다시 엶
+    var col = [].slice.call(list.querySelectorAll('.lab-col')).filter(function (c) {
+      var n = c.querySelector('.lc-num'); return n && n.textContent.trim() === num;
+    })[0];
+    if (col) col.click();
+    list.scrollTop = 0;
+  }
+
+  function build() {
+    var detail = list.querySelector('.lab-detail');
+    if (!detail || list.querySelector('.sr-labnav')) return;
+    var now = cur(), L = labs(), i = L.map(function (x) { return x.n; }).indexOf(now);
+    var nav = document.createElement('nav');
+    nav.className = 'sr-labnav';
+    nav.setAttribute('aria-label', 'LAB navigation');
+    nav.innerHTML = '<button type="button" class="ln-all">←&nbsp; ALL LABS</button><div class="ln-tabs"></div>' +
+      '<button type="button" class="ln-step" aria-label="Previous LAB">‹</button><button type="button" class="ln-step" aria-label="Next LAB">›</button>';
+    var tabs = nav.querySelector('.ln-tabs');
+    L.forEach(function (x) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ln-tab' + (x.n === now ? ' on' : '');
+      b.innerHTML = '<small>LAB ' + x.n + '</small><span></span>';
+      b.querySelector('span').textContent = x.name || ('LAB ' + x.n);
+      if (x.n === now) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { go(x.n); });
+      tabs.appendChild(b);
+    });
+    var steps = nav.querySelectorAll('.ln-step');
+    steps[0].disabled = i <= 0; steps[1].disabled = i < 0 || i >= L.length - 1;
+    steps[0].addEventListener('click', function () { if (i > 0) go(L[i - 1].n); });
+    steps[1].addEventListener('click', function () { if (i < L.length - 1) go(L[i + 1].n); });
+    nav.querySelector('.ln-all').addEventListener('click', allLabs);
+    detail.parentNode.insertBefore(nav, detail);
+    enhanceTrack(detail);
+    var on = tabs.querySelector('.on');
+    if (on && on.scrollIntoView) tabs.scrollLeft = on.offsetLeft - 40;
+  }
+
+  // 작품 카드 줄: 마우스 휠(세로)·드래그로 옆으로 넘기기, 화살표·진행 막대
+  function enhanceTrack(detail) {
+    var tr = detail.querySelector('.sr-track');
+    if (!tr || tr.dataset.fx) return;
+    tr.dataset.fx = '1';
+    var nav = document.createElement('div');
+    nav.className = 'sr-tnav';
+    nav.innerHTML = '<span class="cnt"></span><span class="bar"><i></i></span>' +
+      '<button type="button" aria-label="Previous works">←</button><button type="button" aria-label="Next works">→</button>';
+    detail.appendChild(nav);
+    var bs = nav.querySelectorAll('button'), bar = nav.querySelector('i'), cnt = nav.querySelector('.cnt');
+    var n = tr.querySelectorAll('.sr-card').length;
+    function step() { var c = tr.querySelector('.sr-card'); return c ? c.getBoundingClientRect().width : 300; }
+    function upd() {
+      var max = tr.scrollWidth - tr.clientWidth;
+      var vis = Math.max(1, Math.round(tr.clientWidth / step()));
+      var first = Math.min(n, Math.round(tr.scrollLeft / step()) + 1);
+      bar.style.width = (max > 0 ? Math.max(8, 100 * tr.clientWidth / tr.scrollWidth) : 100) + '%';
+      bar.style.left = (max > 0 ? (100 - parseFloat(bar.style.width)) * tr.scrollLeft / max : 0) + '%';
+      cnt.textContent = String(first).padStart(2, '0') + '–' + String(Math.min(n, first + vis - 1)).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+      bs[0].disabled = tr.scrollLeft <= 2; bs[1].disabled = tr.scrollLeft >= max - 2;
+      nav.style.display = max > 2 ? '' : 'none';
+    }
+    bs[0].addEventListener('click', function () { tr.scrollBy({ left: -step() * 2, behavior: 'smooth' }); });
+    bs[1].addEventListener('click', function () { tr.scrollBy({ left: step() * 2, behavior: 'smooth' }); });
+    tr.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    setTimeout(upd, 60); setTimeout(upd, 600);
+    // 세로 휠 → 가로 스크롤 (끝에 닿으면 페이지가 원래대로 세로로 움직임)
+    tr.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var max = tr.scrollWidth - tr.clientWidth;
+      if ((e.deltaY > 0 && tr.scrollLeft >= max - 1) || (e.deltaY < 0 && tr.scrollLeft <= 0)) return;
+      e.preventDefault();
+      tr.style.scrollBehavior = 'auto';
+      tr.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+      tr.style.scrollBehavior = '';
+    }, { passive: false });
+    // 마우스로 끌어서 넘기기 (끌었으면 클릭은 무시)
+    var down = null, moved = false;
+    tr.addEventListener('mousedown', function (e) { if (e.button) return; down = { x: e.clientX, l: tr.scrollLeft }; moved = false; });
+    window.addEventListener('mousemove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - down.x;
+      if (!moved && Math.abs(dx) > 6) { moved = true; tr.classList.add('drag'); }
+      if (moved) tr.scrollLeft = down.l - dx;
+    });
+    window.addEventListener('mouseup', function () { down = null; setTimeout(function () { tr.classList.remove('drag'); }, 0); });
+    tr.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  }
+
+  /* 휴대폰 뒤로가기 / 브라우저 뒤로가기: LAB 상세 → 전체 LAB, 작업 화면 → 그 LAB 상세 */
+  var ignore = false;
+  function inLab() { return idx.classList.contains('active') && !!list.querySelector('.lab-detail'); }
+  function fromLab() { return panel && panel.classList.contains('active') && backP && !backP.classList.contains('hidden') && !!list.querySelector('.lab-detail'); }
+  function syncHistory() {
+    var marked = history.state && history.state.srLab;
+    if ((inLab() || fromLab()) && !marked) history.pushState({ srLab: 1 }, '');
+    else if (!inLab() && !fromLab() && marked) { ignore = true; history.back(); }
+  }
+  window.addEventListener('popstate', function () {
+    if (ignore) { ignore = false; return; }
+    if (fromLab()) backP.click();
+    else if (inLab()) allLabs();
+  });
+  // ESC: 상세에서는 전체 LAB으로, LAB에서 연 작업은 그 LAB으로
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.querySelector('.lightbox.active, #imageLightbox.active')) return;
+    if (fromLab()) { e.stopImmediatePropagation(); backP.click(); }
+    else if (inLab()) { e.stopImmediatePropagation(); allLabs(); }
+  }, true);
+
+  var t;
+  function tick() { clearTimeout(t); t = setTimeout(function () { build(); syncHistory(); }, 30); }
+  new MutationObserver(tick).observe(list, { childList: true });
+  [idx, panel, backP].forEach(function (el) { if (el) new MutationObserver(tick).observe(el, { attributes: true, attributeFilter: ['class'] }); });
+  tick();
 })();
