@@ -281,8 +281,8 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .sr-title{margin-top:16px;font-size:clamp(20px,1.6vw,28px);line-height:1.1;letter-spacing:-.035em;font-weight:500;word-break:keep-all}
 .sr-cat{margin-top:10px;font-size:9.5px;letter-spacing:.06em;opacity:.55}
 .sr-img{display:block;flex:none;width:100%;aspect-ratio:4/3;margin-top:auto;overflow:hidden;background:#141414;border:1px solid rgba(127,127,127,.25)}
-.sr-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:grayscale(1);transition:filter .4s,transform .6s}
-.sr-card:hover .sr-img img{transform:scale(1.04)}
+.sr-img img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;box-sizing:border-box;filter:grayscale(1);transition:filter .4s,transform .6s}
+.sr-card:hover .sr-img img{transform:scale(1.02)}
 .sr-card:hover .sr-img img{filter:none}
 .sr-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:10px;border-top:1px dashed currentColor;border-top-color:rgba(127,127,127,.5);font-size:8.5px;letter-spacing:.06em;opacity:.6}
 .lc-spec{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px}
@@ -2104,7 +2104,6 @@ function renderProjectIndex(mode="all") {
           img.decoding = "async";
           img.alt = displayProjectTitle(project);
           img.src = getImageSource(first);
-          if(/seojeongpyo|imjonghee/.test(img.src)) img.style.objectPosition = "79% center";
           card.querySelector(".sr-img").appendChild(img);
         }
 
