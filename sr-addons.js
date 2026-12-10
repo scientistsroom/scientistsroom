@@ -1,6 +1,10 @@
 /* Scientists[room] add-ons — LAB 아이콘 hover 효과 + ABOUT 연구 기록 책장
    index.html 맨 아래에서 <script src="sr-addons.js"></script> 로 불러옵니다. */
 (function () {
+  var font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap';
+  document.head.appendChild(font);
   var css = document.createElement('style');
   css.id = 'sr-addons-css';
   css.textContent = `
@@ -58,6 +62,28 @@
   .lab-col .lc-fig svg *, .lab-col:hover .lc-fig svg * { animation: none !important; transition: none !important; }
 }
 
+/* ================= 메인 화면 — LAB 띠 ================= */
+.sr-labrail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid rgba(255,255,255,.28); margin-bottom: 4px; }
+.sr-labrail button { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 14px 12px 0;
+  background: transparent; border: 0; border-right: 1px solid rgba(255,255,255,.12); color: #f5f5f5;
+  font: inherit; text-align: left; cursor: pointer; transition: background .3s, color .3s, padding .3s; }
+.sr-labrail button:last-child { border-right: 0; }
+.sr-labrail button:hover, .sr-labrail button:focus-visible { background: #f5f5f5; color: #050505; padding-left: 14px; outline: none; }
+.sr-labrail .ri { flex: none; width: 30px; height: 30px; }
+.sr-labrail .ri svg { width: 100%; height: 100%; display: block; animation: none !important; }
+.sr-labrail .rt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sr-labrail .rt small { font-size: 9px; letter-spacing: .14em; opacity: .55; }
+.sr-labrail .rt b { font-size: 12px; font-weight: 500; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .sr-labrail button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 6px 8px 0; min-height: 0; }
+  .sr-labrail button:hover { padding-left: 6px; }
+  .sr-labrail .ri { width: 22px; height: 22px; }
+  .sr-labrail button { min-width: 0; }
+  .sr-labrail .rt b { font-size: 10px; white-space: normal; line-height: 1.25; }
+  .sr-labrail .rt small { font-size: 8px; }
+}
+
 /* ================= ABOUT — 연구 기록 책장 (전체 화면) ================= */
 #aboutPanel.sr-full { width: 100vw; border-right: 0; }
 #aboutPanel.sr-full .about-header { padding-left: clamp(24px, 5vw, 72px); padding-right: clamp(24px, 5vw, 72px); }
@@ -76,7 +102,9 @@
 .sr-hero { padding: 10px 0 70px; }
 .sr-hero-info { max-width: 620px; margin: 44px 0 0 auto; }
 .sr-title { margin: 0; font-weight: 400; letter-spacing: -.05em; line-height: .84; font-size: clamp(52px, 10vw, 168px); }
-.sr-title .sr-serif { font-size: .5em; letter-spacing: -.02em; margin-right: .18em; vertical-align: .12em; }
+/* 제목의 "the"만 세리프 이탤릭 */
+.sr-title .sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; opacity: 1;
+  font-size: .7em; letter-spacing: -.01em; margin-right: .1em; }
 .sr-title span { display: block; }
 .sr-title span:last-child { padding-left: 1.05em; }
 .sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
@@ -437,4 +465,68 @@
       armed = null;
     }
   }, true);
+})();
+
+/* ================= 메인 화면 — PROJECTS → LAB, 하단 LAB 01~05 띠 ================= */
+/* 지구본의 점이 작아 누르기 어려워서, 메인에서 LAB으로 바로 들어가는 띠를 둠. 누르면 그 LAB이 펼쳐진 목록이 열림 */
+(function () {
+  var btn = document.getElementById('projectsMenuButton');
+  if (btn) btn.textContent = 'LAB';
+  var right = document.querySelector('.bottom .right-item');
+  if (right) {
+    var h = right.querySelector('h3'), p = right.querySelector('p');
+    if (h) h.textContent = 'Research Labs';
+    if (p) p.textContent = 'Choose a LAB below, or click the points on the globe.';
+  }
+
+  function openLab(num) {
+    btn.click();
+    setTimeout(function () {
+      var col = [].slice.call(document.querySelectorAll('#projectIndexList .lab-col')).filter(function (c) {
+        var n = c.querySelector('.lc-num'); return n && n.textContent.trim() === num;
+      })[0];
+      if (!col) {   // 다른 정렬(SR/YEAR)로 열렸으면 LAB으로 바꾼 뒤 다시 찾기
+        var sort = document.querySelector('.project-sort-button[data-sort="lab"]');
+        if (sort) sort.click();
+        setTimeout(function () { openLab.retry(num); }, 350);
+        return;
+      }
+      col.click();
+    }, 120);
+  }
+  openLab.retry = function (num) {
+    var col = [].slice.call(document.querySelectorAll('#projectIndexList .lab-col')).filter(function (c) {
+      var n = c.querySelector('.lc-num'); return n && n.textContent.trim() === num;
+    })[0];
+    if (col) col.click();
+  };
+
+  function build() {
+    var bottom = document.querySelector('.hero .bottom');
+    if (!bottom || bottom.querySelector('.sr-labrail')) return;
+    var cols = [].slice.call(document.querySelectorAll('#projectIndexList .lab-grid .lab-col:not(.lab-mood)'));
+    if (!cols.length) return;
+    var rail = document.createElement('nav');
+    rail.className = 'sr-labrail';
+    rail.setAttribute('aria-label', 'Research labs');
+    cols.forEach(function (c) {
+      var num = c.querySelector('.lc-num').textContent.trim();
+      var name = c.querySelector('.lc-name').textContent.trim();
+      var fig = c.querySelector('.lc-fig svg');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="ri"></span><span class="rt"><small>LAB ' + num + '</small><b></b></span>';
+      b.querySelector('b').textContent = name;
+      if (fig) b.querySelector('.ri').appendChild(fig.cloneNode(true));
+      b.addEventListener('click', function () { openLab(num); });
+      rail.appendChild(b);
+    });
+    bottom.insertBefore(rail, bottom.firstChild);
+  }
+  // LAB 목록이 처음 그려지고 아이콘 효과가 붙은 뒤에 만들기
+  var tries = 0;
+  (function wait() {
+    build();
+    if (!document.querySelector('.sr-labrail') && tries++ < 40) setTimeout(wait, 150);
+  })();
 })();
