@@ -1,10 +1,6 @@
 /* Scientists[room] add-ons — LAB 아이콘 hover 효과 + ABOUT 연구 기록 책장
    index.html 맨 아래에서 <script src="sr-addons.js"></script> 로 불러옵니다. */
 (function () {
-  var font = document.createElement('link');
-  font.rel = 'stylesheet';
-  font.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap';
-  document.head.appendChild(font);
   var css = document.createElement('style');
   css.id = 'sr-addons-css';
   css.textContent = `
@@ -72,13 +68,15 @@
 #aboutScroll.sr-on > .about-role,
 #aboutScroll.sr-on > .about-intro,
 #aboutScroll.sr-on > .about-section { display: none !important; }
-.sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; font-weight: 400; }
+/* 폰트는 사이트 기본 폰트 하나로 통일 */
+#srAbout, #srAbout button { font-family: inherit; }
+.sr-serif { font-style: normal; font-weight: 400; opacity: .55; }
 
 /* 헤더 */
 .sr-hero { padding: 10px 0 70px; }
 .sr-hero-info { max-width: 620px; margin: 44px 0 0 auto; }
 .sr-title { margin: 0; font-weight: 400; letter-spacing: -.05em; line-height: .84; font-size: clamp(52px, 10vw, 168px); }
-.sr-title .sr-serif { font-size: .7em; letter-spacing: -.01em; margin-right: .1em; }
+.sr-title .sr-serif { font-size: .5em; letter-spacing: -.02em; margin-right: .18em; vertical-align: .12em; }
 .sr-title span { display: block; }
 .sr-title span:last-child { padding-left: 1.05em; }
 .sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
@@ -92,7 +90,7 @@
 
 /* 칸(섹션)마다 한 단의 책장 */
 .sr-sec { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 0 20px; padding-top: 46px; }
-.sr-no { font-size: clamp(24px, 2.6vw, 34px); line-height: 1; grid-row: span 2; }
+.sr-no { font-size: clamp(14px, 1.3vw, 18px); line-height: 1; letter-spacing: .02em; padding-top: .55em; grid-row: span 2; opacity: .55; }
 .sr-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
 .sr-sec-head h3 { margin: 0; font-weight: 400; font-size: clamp(24px, 3vw, 44px); letter-spacing: -.035em; line-height: .95; }
 .sr-sec-head small { font-size: 10px; letter-spacing: .12em; opacity: .55; text-align: right; line-height: 1.6; white-space: nowrap; }
@@ -108,21 +106,30 @@
 .sr-book.lean:hover, .sr-book.lean:focus-visible, .sr-book.lean.is-on { transform: translateY(-14px) rotate(var(--r)); }
 .sr-spine { width: var(--w); height: var(--h); display: flex; flex-direction: column; justify-content: space-between;
   align-items: center; padding: 10px 0 8px; box-sizing: border-box; overflow: hidden; }
-.sr-cols { display: flex; flex-direction: row-reverse; gap: 4px; max-height: calc(var(--h) - 96px); overflow: hidden; }
+.sr-cols { display: flex; flex-direction: row-reverse; gap: 6px; max-height: calc(var(--h) - 96px); overflow: hidden; }
 .sr-spine .t, .sr-spine .s, .sr-spine .c { writing-mode: vertical-rl; text-orientation: sideways; white-space: nowrap; }
-.sr-spine .t { font-size: var(--fs); letter-spacing: -.02em; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
-.sr-spine .s { font-size: 9.5px; line-height: 1.1; opacity: .7; overflow: hidden; text-overflow: ellipsis; }
-.sr-spine .c { font-size: 8.5px; letter-spacing: .06em; }
-.sr-spine .n { font-size: 15px; line-height: 1; font-weight: 500; }
+.sr-spine .t { font-size: var(--fs); letter-spacing: -.01em; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
+.sr-spine .s { font-size: 10px; line-height: 1.1; opacity: .65; overflow: hidden; text-overflow: ellipsis; }
+.sr-spine .c { font-size: 9px; letter-spacing: .08em; }
+.sr-spine .n { font-size: 13px; line-height: 1; font-weight: 500; letter-spacing: .02em; }
 .sr-bar { width: 62%; height: 18px; background: repeating-linear-gradient(90deg, #050505 0 var(--b1), transparent var(--b1) var(--b2)); }
 .sr-stack { display: flex; flex-direction: column; gap: 4px; align-self: flex-end; }
 .sr-stack.end { margin-left: auto; }
 .sr-book.flat .sr-spine { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; }
 .sr-book.flat .sr-cols { flex-direction: row; align-items: baseline; gap: 10px; max-height: none; min-width: 0; }
 .sr-book.flat .t, .sr-book.flat .s { writing-mode: horizontal-tb; }
-.sr-book.flat .t { font-size: 13px; }
+.sr-book.flat .t { font-size: 14px; }
 .sr-book.flat .c { writing-mode: horizontal-tb; margin-left: auto; }
 .sr-book.flat:hover, .sr-book.flat:focus-visible, .sr-book.flat.is-on { transform: translateX(10px); }
+/* 눕힌 책(가로 글) — 내용이 긴 칸 */
+.sr-book.wide { margin-left: var(--o, 0px); }
+.sr-book.wide .sr-spine { height: auto; min-height: 46px; align-items: center; gap: 16px; padding: 10px 16px; }
+.sr-book.wide .sr-cols { flex-direction: column; align-items: flex-start; gap: 3px; flex: 1; }
+.sr-book.wide .t { font-size: 14px; font-weight: 400; white-space: normal; }
+.sr-book.wide .s { font-size: 11px; line-height: 1.5; opacity: .62; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sr-book.wide .c { align-self: center; white-space: nowrap; font-size: 9px; letter-spacing: .08em; }
+.sr-book.wide .sr-bar { width: 46px; flex: none; }
 .sr-readout { grid-column: 2; display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; margin-top: 0;
   border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .03em; line-height: 1.6; min-height: 18px; }
 .sr-readout b { font-weight: 500; white-space: nowrap; }
@@ -146,6 +153,10 @@
   .sr-sec-head small { text-align: left; }
   .sr-readout { flex-direction: column; gap: 4px; }
   .sr-readout span { text-align: left; }
+}
+@media (max-width: 600px) {
+  .sr-book.wide .c, .sr-book.wide .sr-bar { display: none; }   /* 좁은 화면은 글 위주로 — 코드·기간은 아래 줄에 표시 */
+  .sr-book.wide .sr-spine { padding: 10px 14px; gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .sr-shelf.in .sr-book { animation: none; opacity: 1; } }
 `;
@@ -274,10 +285,12 @@
         return { date: txt(e.querySelector('.about-entry-date')), title: txt(body.children[0]), desc: txt(body.children[1]) };
       });
       [].slice.call(s.querySelectorAll('.course-group')).forEach(function (g) {
+        // 수업 칸은 분야명과 과목 수만 (개별 수업 이름은 넣지 않음)
         items.push({ title: txt(g.querySelector('.course-title')).replace(/^\d+\.\s*/, ''),
-                     desc: txt(g.querySelector('.course-list')), date: txt(g.querySelector('.course-count')) });
+                     desc: '', date: txt(g.querySelector('.course-count')) });
       });
-      return { title: title, meta: txt(s.querySelector('.about-section-meta')), items: items };
+      return { title: title, meta: txt(s.querySelector('.about-section-meta')), items: items,
+               flat: !!s.querySelector('.course-group') };   // 수업 목록처럼 긴 칸은 눕혀서 가로 글로
     }).filter(function (s) { return s.items.length && !/project/i.test(s.title); });
     return { name: txt(scroll.querySelector('.about-name')), role: txt(scroll.querySelector('.about-role')),
              intro: txt(scroll.querySelector('.about-intro')), secs: secs };
@@ -291,18 +304,21 @@
   function book(it, code, n, d, flat, wide, k, maxW) {
     var h = hash(it.title + it.desc);
     var len = it.title.length;
-    var short = it.desc.split(/[\n·]/)[0].trim();
-    var w = flat ? (wide ? 320 : 150) + (h % 70) : (40 + Math.min(20, Math.round(len * .9)) + (h % 10)) * k;
-    var ht = flat ? 30 + (h % 6) : Math.min(340, 200 + len * 6 + (h % 60)) * k;
+    var short = wide ? it.desc.replace(/\n/g, ' · ') : it.desc.split(/[\n·]/)[0].trim();
+    var w = flat ? (wide ? maxW * ((maxW < 560 ? .9 : .7) + (h % (maxW < 560 ? 10 : 26)) / 100) : 150 + (h % 70)) : (42 + Math.min(18, Math.round(len * .9)) + (h % 12)) * k;   // 책 크기는 제각각, 글자 크기만 통일
+    var off = wide ? Math.round((maxW - w) * ((h % 7) / 6)) : 0;   // 쌓인 책이 조금씩 어긋나게
+    var ht = flat ? 30 + (h % 6) : Math.min(340, Math.max(220, 120 + len * 12) + (h % 50)) * k;
     if (flat && maxW) w = Math.min(w, maxW);
+    if (wide) w = Math.min(w, 980);
     w = Math.round(w); ht = Math.round(ht);
-    var fs = flat ? 13 : (len > 14 ? 13 : len > 8 ? 15 : 18);
+    var fs = 14;   // 책 안 글자 크기 통일
     var b1 = 1 + (h % 2), b2 = b1 + 2 + (h % 3);
-    return '<button class="sr-book' + (flat ? ' flat' : '') + '" style="--w:' + w + 'px;--h:' + ht + 'px;--fs:' + fs + 'px;--d:' + d + 'ms"' +
+    return '<button class="sr-book' + (flat ? ' flat' : '') + (wide ? ' wide' : '') + '" style="--w:' + w + 'px;--h:' + ht + 'px;--fs:' + fs + 'px;--d:' + d + 'ms;--o:' + Math.min(off, 120) + 'px"' +
       ' data-t="' + esc(it.title) + '" data-s="' + esc(it.desc) + '" data-d="' + esc(it.date) + '" data-c="' + code + '">' +
       '<span class="sr-spine"><span class="n">' + pad(n) + '</span>' +
       '<span class="sr-cols"><span class="t">' + esc(it.title) + '</span>' + (short ? '<span class="s">' + esc(short) + '</span>' : '') + '</span>' +
-      (flat ? '<span class="c">' + code + '</span>' : '<span class="c">' + code + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>') +
+      (wide ? '<span class="c">' + code + (it.date ? ' · ' + esc(it.date) : '') + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>' :
+       flat ? '<span class="c">' + code + '</span>' : '<span class="c">' + code + '</span><span class="sr-bar" style="--b1:' + b1 + 'px;--b2:' + b2 + 'px"></span>') +
       '</span></button>';
   }
 
@@ -311,7 +327,7 @@
     var n = sec.items.length, out = '';
     var k = width > 1100 ? 1.22 : width < 500 ? .86 : 1;   // 화면 폭에 따라 책 크기
     function code(i) { return pre + '-' + String(i + 1).padStart(3, '0'); }
-    if (n <= 2) {
+    if (n <= 2 || sec.flat) {
       var stack = sec.items.map(function (it, i) { return book(it, code(i), i + 1, i * 90, true, true, k, width - 8); }).join('');
       return '<div class="sr-shelf"><div class="sr-stack">' + stack + '</div></div>';
     }
@@ -373,8 +389,9 @@
         wrap.querySelectorAll('.sr-shelf').forEach(function (s) { io ? io.observe(s) : s.classList.add('in'); });
       }
       function show(b) {
+        var sub = (b.dataset.s || '').replace(/\n/g, ' · ');
         readout.innerHTML = '<b>● ' + esc(b.dataset.c) + ' · ' + esc(b.dataset.t) + '</b><span>' +
-          esc((b.dataset.s || '').replace(/\n/g, ' · ')) + (b.dataset.d ? ' — ' + esc(b.dataset.d) : '') + '</span>';
+          esc(sub) + (b.dataset.d ? (sub ? ' — ' : '') + esc(b.dataset.d) : '') + '</span>';
       }
       function reset() { readout.innerHTML = '<b>● PICK A VOLUME</b><span>HOVER / TAP</span>'; }
       wrap.addEventListener('mouseover', function (e) { var b = e.target.closest('.sr-book'); if (b) show(b); });
