@@ -323,10 +323,13 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .m-pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 .m-pager::-webkit-scrollbar{display:none}
 .m-pane{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:0 22px calc(110px + env(safe-area-inset-bottom,0px));box-sizing:border-box;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.m-pane-year{padding-top:8px}
 .m-swipe-hint{display:flex;justify-content:space-between;width:100%;margin:14px 0 0;padding:12px 0;border:0;border-top:1px solid rgba(255,255,255,.16);background:none;color:rgba(255,255,255,.6);font:inherit;font-size:10px;letter-spacing:.14em;cursor:pointer}
-.m-dots{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;transform:translateX(-50%);pointer-events:none}
-.m-dots i{width:18px;height:2px;background:rgba(255,255,255,.25);transition:background .3s}
-.m-dots:not([data-page="1"]) i:first-child,.m-dots[data-page="1"] i:last-child{background:#f5f5f5}
+.lab-col:not(.lab-mood) .lc-fig svg{animation:labGlow 4.2s ease-in-out infinite}
+.lab-col:nth-child(2) .lc-fig svg{animation-delay:-.8s}.lab-col:nth-child(3) .lc-fig svg{animation-delay:-1.6s}.lab-col:nth-child(4) .lc-fig svg{animation-delay:-2.4s}.lab-col:nth-child(5) .lc-fig svg{animation-delay:-3.2s}
+@keyframes labGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.45)) drop-shadow(0 0 14px rgba(255,255,255,.18))}}
+.lab-col:hover .lc-fig svg,.lab-col.is-open .lc-fig svg{animation:none;filter:none}
+@media(prefers-reduced-motion:reduce){.lab-col .lc-fig svg{animation:none}}
 .reports.is-solo{margin-top:8px}
 .reports{margin:56px 0 90px;font-family:"Pretendard Variable",Pretendard,Arial,sans-serif;font-feature-settings:"tnum"}
 .reports-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.18)}
@@ -482,7 +485,6 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 <button class="project-sort-button active" data-sort="lab" type="button">LAB</button>
 <button class="project-sort-button" data-sort="all" type="button">SR</button>
 <button class="project-sort-button" data-sort="year" type="button">YEAR</button>
-<button class="project-sort-button" data-sort="name" type="button">NAME</button>
 </div>
 </div>
 </div>
@@ -2228,6 +2230,27 @@ function buildReportsDrawer(order="lab") {
   return wrap;
 }
 
+function buildYearList(target) {
+  const indexed = projects.map((project,index) => ({project,index}));
+  indexed.sort((a,b) =>
+    getYearValue(b.project)-getYearValue(a.project) ||
+    String(b.project.year||"").localeCompare(String(a.project.year||"")) ||
+    displayProjectTitle(a.project).localeCompare(
+      displayProjectTitle(b.project),
+      language==="kr" ? "ko" : "en"
+    )
+  );
+  let lastYear = null;
+  indexed.forEach(item => {
+    const year = item.project.year || "YEAR NOT SET";
+    if(year!==lastYear) {
+      target.appendChild(createGroupTitle(year));
+      lastYear = year;
+    }
+    target.appendChild(createProjectRow(item.project,item.index));
+  });
+}
+
 function buildLabIndexNodes() {
   const grid = document.createElement("div");
   grid.className = "lab-grid";
@@ -2274,17 +2297,16 @@ function buildMobilePager(startPage) {
   drawer.classList.add("is-solo");
   srPane.appendChild(drawer);
 
-  const dots = document.createElement("div");
-  dots.className = "m-dots";
-  dots.innerHTML = "<i></i><i></i>";
+  const yearPane = document.createElement("section");
+  yearPane.className = "m-pane m-pane-year";
+  buildYearList(yearPane);
 
-  pager.append(labPane,srPane);
-  projectIndexList.append(pager,dots);
+  pager.append(labPane,srPane,yearPane);
+  projectIndexList.append(pager);
 
   const sync = () => {
     const page = Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth));
-    dots.dataset.page = page;
-    const m = page ? "all" : "lab";
+    const m = ["lab","all","year"][page] || "lab";
     projectSortMode = m;
     setSortButton(m);
   };
@@ -2306,9 +2328,9 @@ function renderProjectIndex(mode="all") {
   projectIndexList.classList.remove("has-pager");
 
   const mobilePager = !window.matchMedia("(min-width:901px)").matches &&
-    ((mode==="lab" && !selectedLab) || mode==="all");
+    ((mode==="lab" && !selectedLab) || mode==="all" || mode==="year");
   if(mobilePager) {
-    buildMobilePager(mode==="all" ? 1 : 0);
+    buildMobilePager({lab:0,all:1,year:2}[mode]);
     return;
   }
 
@@ -2417,28 +2439,7 @@ function renderProjectIndex(mode="all") {
     }
 
   } else if(mode==="year") {
-    indexed.sort((a,b) =>
-      getYearValue(b.project)-getYearValue(a.project) ||
-      displayProjectTitle(a.project).localeCompare(
-        displayProjectTitle(b.project),
-        language==="kr" ? "ko" : "en"
-      )
-    );
-
-    let lastYear = null;
-
-    indexed.forEach(item => {
-      const year = item.project.year || "YEAR NOT SET";
-
-      if(year!==lastYear) {
-        projectIndexList.appendChild(createGroupTitle(year));
-        lastYear = year;
-      }
-
-      projectIndexList.appendChild(
-        createProjectRow(item.project,item.index)
-      );
-    });
+    buildYearList(projectIndexList);
 
   } else if(mode==="name") {
     indexed.sort((a,b) =>
@@ -2508,6 +2509,12 @@ document.querySelectorAll(".project-sort-button").forEach(button => {
       .forEach(item => item.classList.remove("active"));
 
     button.classList.add("active");
+    const pagerEl = projectIndexList.querySelector(".m-pager");
+    const page = {lab:0,all:1,year:2}[button.dataset.sort];
+    if(pagerEl && page!==undefined) {
+      pagerEl.scrollTo({left:page*pagerEl.clientWidth,behavior:"smooth"});
+      return;
+    }
     selectedLab = null;
     renderProjectIndex(button.dataset.sort);
   });
