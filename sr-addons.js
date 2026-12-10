@@ -57,6 +57,18 @@
   .lab-col .lc-fig svg *, .lab-col:hover .lc-fig svg * { animation: none !important; transition: none !important; }
 }
 
+/* ================= LAB 상세 카드 — 글자 크기·이미지 크기 통일 ================= */
+.sr-card .sr-no { font-size: 34px; }
+.sr-card .sr-title { font-size: 20px; line-height: 1.2; min-height: 2.4em; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sr-card .sr-cat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-card .sr-img { aspect-ratio: 4 / 3; }
+.sr-card .sr-img img { object-fit: cover; padding: 0; }   /* 모든 사진이 같은 틀을 꽉 채우도록 */
+@media (max-width: 900px) {
+  .sr-card .sr-no { font-size: 30px; }
+  .sr-card .sr-title { font-size: 18px; }
+}
+
 /* ================= 메인 화면 — LAB 띠 ================= */
 .sr-labrail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   border-top: 1px solid rgba(255,255,255,.28); margin-bottom: 4px; }
@@ -126,12 +138,12 @@
 /* 헤더 */
 .sr-hero { padding: 10px 0 70px; }
 .sr-hero-info { max-width: 620px; margin: 44px 0 0 auto; }
-.sr-title { margin: 0; font-weight: 400; letter-spacing: -.05em; line-height: .84; font-size: clamp(52px, 10vw, 168px); }
+.sa-title { margin: 0; font-weight: 400; letter-spacing: -.05em; line-height: .84; font-size: clamp(52px, 10vw, 168px); }
 /* 제목의 "the"만 세리프 이탤릭 */
-.sr-title .sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; opacity: 1;
+.sa-title .sr-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; opacity: 1;
   font-size: .7em; letter-spacing: -.01em; margin-right: .1em; }
-.sr-title span { display: block; }
-.sr-title span:last-child { padding-left: 0; }   /* 두 줄 모두 왼쪽 정렬 */
+.sa-title span { display: block; }
+.sa-title span:last-child { padding-left: 0; }   /* 두 줄 모두 왼쪽 정렬 */
 .sr-who { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
 .sr-who small { font-size: 10px; letter-spacing: .14em; opacity: .7; }
 .sr-who i { height: 1px; background: currentColor; opacity: .7; }
@@ -143,7 +155,7 @@
 
 /* 칸(섹션)마다 한 단의 책장 */
 .sr-sec { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 0 20px; padding-top: 46px; }
-.sr-no { font-size: clamp(14px, 1.3vw, 18px); line-height: 1; letter-spacing: .02em; padding-top: .55em; grid-row: span 2; opacity: .55; }
+.sa-no { font-size: clamp(14px, 1.3vw, 18px); line-height: 1; letter-spacing: .02em; padding-top: .55em; grid-row: span 2; opacity: .55; }
 .sr-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
 .sr-sec-head h3 { margin: 0; font-weight: 400; font-size: clamp(24px, 3vw, 44px); letter-spacing: -.035em; line-height: .95; }
 .sr-sec-head small { font-size: 10px; letter-spacing: .12em; opacity: .55; text-align: right; line-height: 1.6; white-space: nowrap; }
@@ -468,12 +480,12 @@
     var root = document.createElement('div');
     root.id = 'srAbout';
     root.innerHTML =
-      '<header class="sr-hero"><h1 class="sr-title"><span><em class="sr-serif">the</em>RESEARCH</span><span>RECORDS</span></h1>' +
+      '<header class="sr-hero"><h1 class="sa-title"><span><em class="sr-serif">the</em>RESEARCH</span><span>RECORDS</span></h1>' +
       '<div class="sr-hero-info"><div class="sr-who"><small>RESEARCHER</small><i></i><b>(' + esc(d.name.replace(/\.$/, '').toUpperCase()) + ')</b></div>' +
       '<p class="sr-role">' + esc(d.role) + '</p>' + (d.intro ? '<p class="sr-intro">' + esc(d.intro) + '</p>' : '') + '</div></header>' +
       '<div class="sr-index"><span>№</span><span>RECORD SHELVES</span><span>' + pad(d.secs.length) + ' SHELVES · ' + total + ' VOLUMES</span></div>' +
       d.secs.map(function (s, i) {
-        return '<section class="sr-sec" data-i="' + i + '"><div class="sr-no sr-serif">(' + pad(i + 1) + ')</div>' +
+        return '<section class="sr-sec" data-i="' + i + '"><div class="sa-no sr-serif">(' + pad(i + 1) + ')</div>' +
           '<div class="sr-sec-head"><h3>' + esc(s.title.toUpperCase()) + '</h3><small>' + esc(s.meta) + ' · ' + pad(s.items.length) + ' VOLUMES</small></div>' +
           '<div class="sr-shelves"></div><div class="sr-readout"><b>● PICK A VOLUME</b><span>HOVER / TAP</span></div></section>';
       }).join('');
