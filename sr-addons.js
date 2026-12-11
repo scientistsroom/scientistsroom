@@ -970,30 +970,30 @@
   }, true);
 })();
 
-/* ================= 작업 상세 — 폰에서 누르기 쉬운 큰 뒤로가기 버튼 ================= */
-/* 위쪽 작은 ← 대신 설명·링크 아래 오른쪽에 큰 원형 버튼. LAB에서 열었으면 그 LAB으로, 아니면 닫기 */
+/* ================= 작업 상세 — 폰에서 연도 오른쪽에 얇은 선 화살표(뒤로가기) ================= */
+/* LAB에서 열었으면 그 LAB으로, 아니면 닫기 */
 (function () {
   var panel = document.getElementById('projectPanel');
-  var link = document.getElementById('panelLink');
+  var year = document.getElementById('panelYear');
   var backP = document.getElementById('backPanel'), closeP = document.getElementById('closePanel');
-  if (!panel || !link) return;
+  if (!panel || !year) return;
   var st = document.createElement('style');
   st.textContent = `
-.sr-bigback { display: none; }
+.sr-yearback { display: none; }
 @media (max-width: 900px) {
-  .sr-bigback { display: flex; justify-content: flex-end; margin: 8px 0 32px; }
-  .sr-bigback button { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    width: 88px; height: 88px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); background: transparent;
-    color: #f5f5f5; font: inherit; cursor: pointer; transition: background .2s, color .2s; -webkit-tap-highlight-color: transparent; }
-  .sr-bigback button:active { background: #f5f5f5; color: #050505; }
-  .sr-bigback b { font-size: 26px; font-weight: 300; line-height: 1; }
-  .sr-bigback small { font-size: 9px; letter-spacing: .14em; opacity: .7; }
+  .sr-yearback { display: flex; justify-content: flex-end; height: 44px; margin: -41px 0 -3px; pointer-events: none; }
+  .sr-yearback button { pointer-events: auto; appearance: none; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0;
+    background: transparent; color: #f5f5f5; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; transition: opacity .2s; }
+  .sr-yearback button:active { opacity: .4; }
+  .sr-yearback svg { width: 28px; height: 28px; display: block; overflow: visible; }
 }`;
   document.head.appendChild(st);
   var wrap = document.createElement('div');
-  wrap.className = 'sr-bigback';
-  wrap.innerHTML = '<button type="button" aria-label="Back"><b>←</b><small>BACK</small></button>';
-  link.parentNode.insertBefore(wrap, link.nextSibling);
+  wrap.className = 'sr-yearback';
+  wrap.innerHTML = '<button type="button" aria-label="Back"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">' +
+    '<path d="M31 7 L9 20 L31 33 M9 20 L31 19.6"/></svg></button>';
+  year.parentNode.insertBefore(wrap, year.nextSibling);
   wrap.querySelector('button').addEventListener('click', function () {
     if (backP && !backP.classList.contains('hidden')) backP.click();   // LAB 목록에서 열었으면 그 LAB으로
     else if (closeP) closeP.click();                                   // 지구본 등에서 열었으면 닫기
