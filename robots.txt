@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scientistsroom.cloud/sitemap.xml
