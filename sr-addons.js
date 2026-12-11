@@ -970,32 +970,44 @@
   }, true);
 })();
 
-/* ================= 작업 상세 — 폰에서 연도 오른쪽에 얇은 선 화살표(뒤로가기) ================= */
-/* LAB에서 열었으면 그 LAB으로, 아니면 닫기 */
+/* ================= 작업 상세 — 오른쪽으로 밀면 뒤로가기 (터치 기기) ================= */
+/* 화면이 손가락을 따라 오른쪽으로 밀리고, 충분히 밀면 LAB에서 연 작업은 그 LAB으로, 아니면 닫힘.
+   사진 넘기기(슬라이더) 위에서 시작한 밀기는 사진 넘기기로 둠 */
 (function () {
   var panel = document.getElementById('projectPanel');
-  var year = document.getElementById('panelYear');
   var backP = document.getElementById('backPanel'), closeP = document.getElementById('closePanel');
-  if (!panel || !year) return;
-  var st = document.createElement('style');
-  st.textContent = `
-.sr-yearback { display: none; }
-@media (max-width: 900px) {
-  .sr-yearback { display: flex; justify-content: flex-end; height: 44px; margin: -41px 0 -3px; pointer-events: none; }
-  .sr-yearback button { pointer-events: auto; appearance: none; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0;
-    background: transparent; color: #f5f5f5; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    -webkit-tap-highlight-color: transparent; transition: opacity .2s; }
-  .sr-yearback button:active { opacity: .4; }
-  .sr-yearback svg { width: 28px; height: 28px; display: block; overflow: visible; }
-}`;
-  document.head.appendChild(st);
-  var wrap = document.createElement('div');
-  wrap.className = 'sr-yearback';
-  wrap.innerHTML = '<button type="button" aria-label="Back"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">' +
-    '<path d="M31 7 L9 20 L31 33 M9 20 L31 19.6"/></svg></button>';
-  year.parentNode.insertBefore(wrap, year.nextSibling);
-  wrap.querySelector('button').addEventListener('click', function () {
+  if (!panel) return;
+  var sx = 0, sy = 0, st = 0, dx = 0, mode = '';   // mode: '' 판단 전, 'x' 가로 밀기, 'n' 무시
+  function back() {
     if (backP && !backP.classList.contains('hidden')) backP.click();   // LAB 목록에서 열었으면 그 LAB으로
     else if (closeP) closeP.click();                                   // 지구본 등에서 열었으면 닫기
-  });
+  }
+  panel.addEventListener('touchstart', function (e) {
+    mode = '';
+    if (e.touches.length !== 1 || !panel.classList.contains('active') || e.target.closest('.slider')) { mode = 'n'; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dx = 0;
+  }, { passive: true });
+  panel.addEventListener('touchmove', function (e) {
+    if (mode === 'n') return;
+    var x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (!mode) {
+      if (Math.abs(x) < 10 && Math.abs(y) < 10) return;
+      mode = (x > 0 && Math.abs(x) > Math.abs(y) * 1.5) ? 'x' : 'n';   // 오른쪽 가로 밀기만
+      if (mode === 'x') panel.style.transition = 'none';
+    }
+    if (mode !== 'x') return;
+    dx = Math.max(0, x);
+    panel.style.transform = 'translateX(' + dx + 'px)';
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  function end() {
+    if (mode !== 'x') { mode = ''; return; }
+    mode = '';
+    var fast = dx > 40 && dx / Math.max(1, Date.now() - st) > .5;
+    panel.style.transition = '';
+    panel.style.transform = '';
+    if (dx > window.innerWidth * .28 || fast) back();
+  }
+  panel.addEventListener('touchend', end);
+  panel.addEventListener('touchcancel', end);
 })();
