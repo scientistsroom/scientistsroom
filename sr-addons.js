@@ -52,14 +52,14 @@
 /* LAB 05 시선 — 픽셀 디더 지구. hover 하면 천천히 자전 (JS가 픽셀을 다시 그림) */
 .fx-gaze .lc-fig svg { animation: none; }
 
-/* 터치 기기(폰·태블릿): 마우스를 올릴 수 없으니 효과가 저절로 계속 반복 */
-@media (hover: none) {
-  .lab-col.fx-identity .fx-px:not(.edge):not(.keep),
-  .lab-col.fx-identity:hover .fx-px:not(.edge):not(.keep) { animation: fxIdLoop 5s ease-in-out var(--d) infinite both; transition: none; }
+/* 터치 기기(폰·태블릿): 마우스를 올릴 수 없으니 효과가 저절로 계속 반복 — LAB 목록과 메인 LAB 띠 아이콘 모두.
+   html.sr-auto 는 JS가 '마우스로 가리킬 수 없는 기기'에 붙임 */
+  html.sr-auto .fx-identity .fx-px:not(.edge):not(.keep),
+  html.sr-auto .fx-identity:hover .fx-px:not(.edge):not(.keep) { animation: fxIdLoop 5s ease-in-out var(--d) infinite both; transition: none; }
   @keyframes fxIdLoop { 0%, 12% { opacity: 1; } 28%, 62% { opacity: 0; } 80%, 100% { opacity: 1; } }
 
-  .lab-col.fx-record .fx-word,
-  .lab-col.fx-record:hover .fx-word { animation: fxWriteLoop 6.5s cubic-bezier(.5, 0, .2, 1) var(--d, 0s) infinite both; }
+  html.sr-auto .fx-record .fx-word,
+  html.sr-auto .fx-record:hover .fx-word { animation: fxWriteLoop 6.5s cubic-bezier(.5, 0, .2, 1) var(--d, 0s) infinite both; }
   @keyframes fxWriteLoop {   /* 써지고 → 잠시 머물고 → 지워짐 */
     0%   { transform: scaleX(0); opacity: .25; }
     6%   { transform: scaleX(1); opacity: 1; }
@@ -68,10 +68,10 @@
     100% { transform: scaleX(0); opacity: .25; }
   }
 
-  .lab-col.fx-matter .lc-fig svg > polygon,
-  .lab-col.fx-matter:hover .lc-fig svg > polygon { animation: fxShapeLoop 5.5s ease-in-out infinite both; transition: none; }
-  .lab-col.fx-matter .fx-dots circle,
-  .lab-col.fx-matter:hover .fx-dots circle { animation: fxScatterLoop 5.5s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) infinite both; }
+  html.sr-auto .fx-matter svg > polygon,
+  html.sr-auto .fx-matter:hover svg > polygon { animation: fxShapeLoop 5.5s ease-in-out infinite both; transition: none; }
+  html.sr-auto .fx-matter .fx-dots circle,
+  html.sr-auto .fx-matter:hover .fx-dots circle { animation: fxScatterLoop 5.5s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) infinite both; }
   @keyframes fxShapeLoop { 0%, 8% { opacity: 1; } 14%, 80% { opacity: 0; } 90%, 100% { opacity: 1; } }
   @keyframes fxScatterLoop {   /* 흩어졌다가 → 다시 모여 형태로 */
     0%, 8%   { opacity: 0; transform: translate(0, 0) scale(1); }
@@ -81,21 +81,21 @@
     90%, 100% { opacity: 0; transform: translate(0, 0) scale(1); }
   }
 
-  .lab-col.fx-flow .lc-fig circle,
-  .lab-col.fx-flow:hover .lc-fig circle { stroke-dasharray: 302; animation: fxFlowLoop 4.2s cubic-bezier(.65, 0, .35, 1) infinite both; }
-  .lab-col.fx-flow .lc-fig circle:nth-child(2) { animation-delay: .5s; }
-  .lab-col.fx-flow .lc-fig circle:nth-child(3) { animation-delay: 1s; }
+  html.sr-auto .fx-flow svg circle,
+  html.sr-auto .fx-flow:hover svg > circle { stroke-dasharray: 302; animation: fxFlowLoop 4.2s cubic-bezier(.65, 0, .35, 1) infinite both; }
+  html.sr-auto .fx-flow svg circle:nth-child(2) { animation-delay: .5s; }
+  html.sr-auto .fx-flow svg circle:nth-child(3) { animation-delay: 1s; }
   @keyframes fxFlowLoop {   /* 그려지고 → 이어진 채로 → 앞으로 풀리며 계속 돎 */
     0%   { stroke-dashoffset: 302; }
     35%  { stroke-dashoffset: 0; }
     65%  { stroke-dashoffset: 0; }
     100% { stroke-dashoffset: -302; }
   }
-}
+
 
 /* 모션 줄이기 설정 존중 */
 @media (prefers-reduced-motion: reduce) {
-  .lab-col .lc-fig svg *, .lab-col:hover .lc-fig svg * { animation: none !important; transition: none !important; }
+  html:not(.sr-auto) .lab-col .lc-fig svg *, html:not(.sr-auto) .lab-col:hover .lc-fig svg * { animation: none !important; transition: none !important; }
 }
 
 /* ================= LAB 상세 카드 — 글자 크기·이미지 크기 통일 ================= */
@@ -274,6 +274,8 @@
 @media (prefers-reduced-motion: reduce) { .sr-shelf.in .sr-book { animation: none; opacity: 1; } }
 `;
   document.head.appendChild(css);
+  // 마우스로 가리킬 수 없는 기기(폰·태블릿)면 아이콘 효과 자동 반복
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.classList.add('sr-auto');
   // 지구본 크기가 CSS로 바뀌었으니 캔버스 크기 다시 계산
   setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0);
 })();
@@ -397,23 +399,26 @@
     }
     var off = 0, raf = 0, last = 0;
     paint(0);
-    var col = svg.closest('.lab-col');
+    var col = svg.closest('.lab-col, button');
     if (!col) return;
     function spin(t) {
       if (t - last > 70) { off += .045; paint(off); last = t; }   // 픽셀 느낌이 나도록 끊어서 회전
       raf = requestAnimationFrame(spin);
     }
-    col.addEventListener('mouseenter', function () { if (!raf && !window.matchMedia('(hover: none)').matches) raf = requestAnimationFrame(spin); });
+    col.addEventListener('mouseenter', function () { if (!raf && !document.documentElement.classList.contains('sr-auto')) raf = requestAnimationFrame(spin); });
     col.addEventListener('mouseleave', function () { cancelAnimationFrame(raf); raf = 0; });
     // 터치 기기: 계속 자전 (화면에 보일 때만 다시 그림)
-    if (window.matchMedia('(hover: none)').matches) {
+    if (document.documentElement.classList.contains('sr-auto')) {
+      var seen = false;
       (function auto(t) {
+        if (col.isConnected) seen = true;
         if (col.isConnected && col.getClientRects().length && t - last > 70) { off += .045; paint(off); last = t; }
-        if (col.isConnected) requestAnimationFrame(auto);
+        if (col.isConnected || !seen) requestAnimationFrame(auto);   // 화면에서 사라지면 멈춤
       })(0);
     }
   }
 
+  window.__srBuildGaze = buildGaze;   // 메인 LAB 띠의 복제 아이콘도 자전하도록
   function init() {
     document.querySelectorAll('.lab-grid').forEach(function (grid) {
       grid.querySelectorAll('.lab-col:not(.lab-mood)').forEach(function (col, i) {
@@ -668,7 +673,13 @@
       b.type = 'button';
       b.innerHTML = '<span class="ri"></span><span class="rt"><small>LAB ' + num + '</small><b></b></span>';
       b.querySelector('b').textContent = name;
-      if (fig) b.querySelector('.ri').appendChild(fig.cloneNode(true));
+      var fx = (c.className.match(/\bfx-[a-z]+/) || [])[0];
+      if (fx) b.classList.add(fx);   // 아이콘 효과를 띠에서도 (터치 기기는 자동 반복)
+      if (fig) {
+        var clone = fig.cloneNode(true);
+        b.querySelector('.ri').appendChild(clone);
+        if (fx === 'fx-gaze' && window.__srBuildGaze) { clone.removeAttribute('data-fx'); window.__srBuildGaze(clone); }
+      }
       b.addEventListener('click', function () { openLab(num); });
       rail.appendChild(b);
     });
