@@ -654,21 +654,21 @@ const tr = value =>
     : (value?.[language] || value?.kr || "");
 
 /* LABS */
-const LABS = {"01": "BRANDING", "02": "EDITORIAL", "03": "PACKAGE", "04": "WEBSITE", "05": "SPACE & PHOTO"};
+const LABS = {"01": "SIGN", "02": "SYSTEM", "03": "TEXTURE", "04": "GLOW", "05": "SCENE"};
 const LAB_INFO = {
-  "01":{name:"Branding",concept:translated("정체성에 관한 연구","Research on Identity")},
-  "02":{name:"Editorial",concept:translated("기록에 관한 연구","Research on Record")},
-  "03":{name:"Package",concept:translated("물성에 관한 연구","Research on Touch")},
-  "04":{name:"Website",concept:translated("흐름에 관한 연구","Research on Flow")},
-  "05":{name:"Space & Photo",concept:translated("시선에 관한 연구","Research on Gaze")}
+  "01":{name:"Sign",concept:translated("정체성에 관한 연구","Research on Identity")},
+  "02":{name:"System",concept:translated("기록에 관한 연구","Research on Record")},
+  "03":{name:"Texture",concept:translated("물성에 관한 연구","Research on Touch")},
+  "04":{name:"Glow",concept:translated("흐름에 관한 연구","Research on Flow")},
+  "05":{name:"Scene",concept:translated("시선에 관한 연구","Research on Gaze")}
 };
 const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project.lab] : "";
 
 /* MAIN PROJECTS */
 const projects = [
 {
-  number:"SR-001",
-  lab:"02",
+  number:"SR-012",
+  lab:"04",
   title:"Langmuir",
   year:"2022",
   category:"COVER ARTWORK",
@@ -681,7 +681,7 @@ const projects = [
   lat:45,lng:-72
 },
 {
-  number:"SR-002",
+  number:"SR-001",
   lab:"01",
   title:translated("꿈꾸는 고양이","Dream Cat Shelter"),
   year:"2023",
@@ -694,8 +694,8 @@ const projects = [
   lat:-5,lng:126
 },
 {
-  number:"SR-003",
-  lab:"01",
+  number:"SR-016",
+  lab:"05",
   title:"Orv",
   year:"2024",
   category:"BRANDING",
@@ -712,8 +712,8 @@ const projects = [
   lat:48,lng:125
 },
 {
-  number:"SR-004",
-  lab:"03",
+  number:"SR-017",
+  lab:"05",
   title:"Advent Calendar",
   year:"2024",
   category:"PACKAGE",
@@ -728,7 +728,7 @@ const projects = [
   lat:23,lng:145
 },
 {
-  number:"SR-005",
+  number:"SR-013",
   lab:"04",
   title:"Wandy",
   year:"2024",
@@ -750,7 +750,7 @@ const projects = [
   lat:-40,lng:30
 },
 {
-  number:"SR-006",
+  number:"SR-004",
   lab:"02",
   title:translated("임종희 경찰형사법 파이널 모의고사","Im Jonghee Police Criminal Law Final Mock Exams"),
   year:"2024–2026",
@@ -790,7 +790,7 @@ const projects = [
   lat:10,lng:95
 },
 {
-  number:"SR-007",
+  number:"SR-005",
   lab:"02",
   title:translated("학교종합안전연구소","Ministry of Education Report"),
   year:"2025",
@@ -803,7 +803,7 @@ const projects = [
   lat:53,lng:57
 },
 {
-  number:"SR-008",
+  number:"SR-006",
   lab:"02",
   title:translated("교육청","Office of Education"),
   year:"2025",
@@ -817,7 +817,7 @@ const projects = [
   lat:18,lng:-52
 },
 {
-  number:"SR-009",
+  number:"SR-007",
   lab:"02",
   title:translated("서정표 경찰학 시리즈","Seo Jeongpyo Police Studies Series"),
   year:"2025–2026",
@@ -877,7 +877,7 @@ const projects = [
   lat:-55,lng:100
 },
 {
-  number:"SR-010",
+  number:"SR-018",
   lab:"05",
   title:"spacehaeso : 조용한 형상들의 엄습",
   year:"2025",
@@ -897,8 +897,8 @@ const projects = [
   lat:57,lng:-143
 },
 {
-  number:"SR-011",
-  lab:"05",
+  number:"SR-014",
+  lab:"04",
   title:"LG KES AI Gallery",
   year:"2025",
   category:"EXHIBITION / GRAPHIC DESIGN",
@@ -910,7 +910,7 @@ const projects = [
   lat:32,lng:-105
 },
 {
-  number:"SR-012",
+  number:"SR-008",
   lab:"02",
   title:translated("동국대학교","Dongguk University"),
   year:"2026",
@@ -923,8 +923,8 @@ const projects = [
   lat:-13,lng:-67
 },
 {
-  number:"SR-013",
-  lab:"04",
+  number:"SR-002",
+  lab:"01",
   title:translated("홍익대학교","Hongik University"),
   year:"2026",
   category:"HOMEPAGE",
@@ -937,7 +937,7 @@ const projects = [
   lat:-42,lng:-40
 },
 {
-  number:"SR-014",
+  number:"SR-009",
   lab:"03",
   title:"LIG D&A 50th Anniversary",
   year:"2026",
@@ -950,8 +950,8 @@ const projects = [
   lat:5,lng:-125
 },
 {
-  number:"SR-015",
-  lab:"02",
+  number:"SR-010",
+  lab:"03",
   title:translated(
     "홍익대학교 학술제",
     "Hongik University Academic Conference"
@@ -966,7 +966,7 @@ const projects = [
   lat:-24,lng:-150
 },
 {
-  number:"SR-016",
+  number:"SR-003",
   lab:"01",
   title:"Logo Collection",
   year:"",
@@ -976,8 +976,8 @@ const projects = [
   lat:-34,lng:148
 },
 {
-  number:"SR-017",
-  lab:"02",
+  number:"SR-011",
+  lab:"03",
   title:"Poster Series",
   year:"",
   category:"EDITORIAL",
@@ -1001,7 +1001,7 @@ const projects = [
   lat:25,lng:67
 },
 {
-  number:"SR-018",
+  number:"SR-015",
   lab:"04",
   title:translated("에이맥스미술학원 홈페이지","A-max Art Academy Website"),
   year:"2026",
