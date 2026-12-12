@@ -684,7 +684,7 @@ const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project
 /* MAIN PROJECTS */
 const projects = [
 {
-  number:"SR-012",
+  number:"SR-013",
   lab:"04",
   title:"Langmuir",
   year:"2022",
@@ -711,7 +711,7 @@ const projects = [
   lat:-5,lng:126
 },
 {
-  number:"SR-016",
+  number:"SR-017",
   lab:"05",
   title:"Orv",
   year:"2024",
@@ -729,9 +729,9 @@ const projects = [
   lat:48,lng:125
 },
 {
-  number:"SR-017",
+  number:"SR-018",
   lab:"05",
-  title:"Advent Calendar",
+  title:translated("어드벤트 캘린더 — 패키지","Advent Calendar — Package"),
   year:"2024",
   category:"PACKAGE",
   description:translated(
@@ -739,13 +739,27 @@ const projects = [
     "An advent calendar invites you to open one compartment each day from December 1 through 24.\n\nThis package design reinterprets the festive anticipation and joy of an advent calendar through a hotel-and-ribbon concept."
   ),
   images:[
-    "images/advent calendar-01.jpg",
-    "images/advent calendar-02.jpg"
+    "images/advent calendar-01.jpg"
   ],
   lat:23,lng:145
 },
 {
-  number:"SR-013",
+  number:"SR-019",
+  lab:"05",
+  title:translated("어드벤트 캘린더 — 엽서","Advent Calendar — Postcard"),
+  year:"2024",
+  category:"POSTCARD",
+  description:translated(
+    "호텔과 리본 컨셉의 어드벤트 캘린더와 함께 구성한 엽서 세트입니다.\n\n호텔 일러스트 위로 리본이 묶인 장면을 크림과 레드 두 가지 색으로 풀어, 상자를 열기 전의 설렘을 한 장의 엽서에 담았습니다.",
+    "A postcard set made to accompany the hotel-and-ribbon advent calendar.\n\nA ribbon tied over the hotel illustration is drawn in two colourways, cream and red, holding the anticipation of opening the box in a single card."
+  ),
+  images:[
+    "images/advent calendar-02.jpg"
+  ],
+  lat:30,lng:160
+},
+{
+  number:"SR-014",
   lab:"04",
   title:"Wandy",
   year:"2024",
@@ -767,7 +781,7 @@ const projects = [
   lat:-40,lng:30
 },
 {
-  number:"SR-004",
+  number:"SR-005",
   lab:"02",
   title:translated("임종희 경찰형사법 파이널 모의고사","Im Jonghee Police Criminal Law Final Mock Exams"),
   year:"2024–2026",
@@ -807,7 +821,7 @@ const projects = [
   lat:10,lng:95
 },
 {
-  number:"SR-005",
+  number:"SR-006",
   lab:"02",
   title:translated("학교종합안전연구소","Ministry of Education Report"),
   year:"2025",
@@ -820,7 +834,7 @@ const projects = [
   lat:53,lng:57
 },
 {
-  number:"SR-006",
+  number:"SR-007",
   lab:"02",
   title:translated("교육청","Office of Education"),
   year:"2025",
@@ -834,7 +848,7 @@ const projects = [
   lat:18,lng:-52
 },
 {
-  number:"SR-007",
+  number:"SR-008",
   lab:"02",
   title:translated("서정표 경찰학 시리즈","Seo Jeongpyo Police Studies Series"),
   year:"2025–2026",
@@ -894,7 +908,7 @@ const projects = [
   lat:-55,lng:100
 },
 {
-  number:"SR-018",
+  number:"SR-020",
   lab:"05",
   title:"spacehaeso : 조용한 형상들의 엄습",
   year:"2025",
@@ -914,7 +928,7 @@ const projects = [
   lat:57,lng:-143
 },
 {
-  number:"SR-014",
+  number:"SR-015",
   lab:"04",
   title:"LG KES AI Gallery",
   year:"2025",
@@ -927,7 +941,7 @@ const projects = [
   lat:32,lng:-105
 },
 {
-  number:"SR-008",
+  number:"SR-009",
   lab:"02",
   title:translated("동국대학교","Dongguk University"),
   year:"2026",
@@ -946,15 +960,22 @@ const projects = [
   year:"2026",
   category:"HOMEPAGE",
   description:translated(
-    "홍익대학교 온라인커뮤니케이션실 부편집장으로 뉴스 콘텐츠 제작 및 홈페이지 관리를 진행하였습니다.",
-    "As Deputy Editor in the Office of Online Communication at Hongik University, I produced news content and managed the university website."
+    "홍익대학교 온라인커뮤니케이션실 부편집장으로 뉴스 콘텐츠 제작 및 홈페이지 관리를 진행하였습니다.\n\n홈페이지 메인 슬라이드에 걸린 기사들을 함께 담았습니다. 이미지마다 해당 기사로 이어지는 링크가 있습니다. 그중 혁신성장캠퍼스 기사는 제가 직접 취재하고 작성했습니다.",
+    "As Deputy Editor in the Office of Online Communication at Hongik University, I produced news content and managed the university website.\n\nIncluded are stories featured in the homepage main slider; each image links to its article. I reported and wrote the Innovation Growth Campus story myself."
   ),
-  images:["images/hongik university-01.jpg"],
+  images:[
+    "images/hongik university-01.jpg",
+    {src:"images/hongik-news-00.jpg",description:translated("직접 취재·작성 — 본교 혁신성장캠퍼스, 미래를 향한 첫걸음을 내딛다 (2026.10.13)","Written by me — Innovation Growth Campus takes its first step toward the future (2026.10.13)"),link:"https://www.hongik.ac.kr/kr/newscenter/news.do?mode=view&articleNo=159201"},
+    {src:"images/hongik-news-01.jpg",description:translated("본교 섬유미술패션디자인과, 2026 홍익패션위크 《EXPANSION》 개최","Fibre Art & Fashion Design, 2026 Hongik Fashion Week EXPANSION"),link:"https://www.hongik.ac.kr/kr/newscenter/news.do?mode=view&articleNo=161053"},
+    {src:"images/hongik-news-02.jpg",description:translated("본교 혁신성장캠퍼스 착공… 미래 100년 향한 첫 삽","Groundbreaking of the Innovation Growth Campus"),link:"https://www.hongik.ac.kr/kr/newscenter/news.do?mode=view&articleNo=160791"},
+    {src:"images/hongik-news-03.jpg",description:translated("우리의 첫 번째 도면을 남기다, 2026 가을 문화제 ‘청사진’","2026 autumn festival 'Blueprint'"),link:"https://www.hongik.ac.kr/kr/newscenter/news.do?mode=view&articleNo=160540"},
+    {src:"images/hongik-news-04.jpg",description:translated("미술대학 연합전시 ‘헤쳐모여’ 5기 《Nostalgia》","College of Fine Arts joint exhibition 'Nostalgia'"),link:"https://www.hongik.ac.kr/kr/newscenter/news.do?mode=view&articleNo=159117"}
+  ],
   link:"https://www.hongik.ac.kr/kr/index.do",
   lat:-42,lng:-40
 },
 {
-  number:"SR-009",
+  number:"SR-010",
   lab:"03",
   title:"LIG D&A 50th Anniversary",
   year:"2026",
@@ -967,7 +988,7 @@ const projects = [
   lat:5,lng:-125
 },
 {
-  number:"SR-010",
+  number:"SR-011",
   lab:"03",
   title:translated(
     "홍익대학교 학술제",
@@ -983,7 +1004,7 @@ const projects = [
   lat:-24,lng:-150
 },
 {
-  number:"SR-003",
+  number:"SR-004",
   lab:"01",
   title:"Logo Collection",
   year:"",
@@ -993,7 +1014,7 @@ const projects = [
   lat:-34,lng:148
 },
 {
-  number:"SR-011",
+  number:"SR-012",
   lab:"03",
   title:"Poster Series",
   year:"",
@@ -1018,7 +1039,7 @@ const projects = [
   lat:25,lng:67
 },
 {
-  number:"SR-015",
+  number:"SR-016",
   lab:"04",
   title:translated("에이맥스미술학원 홈페이지","A-max Art Academy Website"),
   year:"2026",
@@ -1037,7 +1058,7 @@ const projects = [
   lat:40,lng:-10
 },
 {
-  number:"SR-019",
+  number:"SR-003",
   lab:"01",
   title:translated("밴드 산토끼 슬로건","Band SANTOKKI Slogan"),
   year:"2026.10",
