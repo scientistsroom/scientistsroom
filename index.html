@@ -653,7 +653,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 </div>
 
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js";
+import * as THREE from "https://unpkg.com/three@0.179.1/build/three.module.js";
 
 /* LANGUAGE */
 const translated = (kr,en) => ({kr,en});
@@ -2331,7 +2331,7 @@ function loadSunCalc() {
   if(window.SunCalc) return Promise.resolve(window.SunCalc);
   if(!sunCalcPromise) sunCalcPromise = new Promise(res => {
     const sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js";
+    sc.src = "https://unpkg.com/suncalc@1.9.0/suncalc.js";
     sc.onload = () => res(window.SunCalc||null);
     sc.onerror = () => res(null);
     document.head.appendChild(sc);
