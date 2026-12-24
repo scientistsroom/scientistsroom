@@ -679,6 +679,7 @@ const LAB_INFO = {
   "04":{name:"Glow",concept:translated("흐름에 관한 연구","Research on Flow")},
   "05":{name:"Scene",concept:translated("시선에 관한 연구","Research on Gaze")}
 };
+const lastSrNumber = () => String(Math.max(...projects.map(p => parseInt(String(p.number).replace(/\D/g,""),10)||0))).padStart(3,"0");
 const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project.lab] : "";
 
 /* MAIN PROJECTS */
@@ -849,14 +850,14 @@ const projects = [
   lat:18,lng:-52
 },
 {
-  number:"SR-009",
+  number:"SR-009A",
   lab:"02",
-  title:translated("서정표 경찰학 시리즈","Seo Jeongpyo Police Studies Series"),
+  title:translated("서정표 경찰학 — 요기오 · 동형모의고사","Seo Jeongpyo Police Studies — Summary OX · Mock Exams"),
   year:"2025–2026",
   category:"EDITORIAL / PUBLISHING",
   description:translated(
-    "서정표 경찰학 요기오, 단원별 기출문제집(총론·각론), 동형모의고사, 예상문제풀이 등 9종의 표지와 내지 편집디자인을 총괄하였습니다.\n\n2026·2027년판 / 선샤인유니북스",
-    "Led the cover and interior editorial design for nine titles in the Seo Jeongpyo Police Studies series, including summary books, past-exam collections, mock exams, and practice question books.\n\n2026 and 2027 editions / Sunshine Uni Books"
+    "서정표 경찰학 시리즈 중 요약 기출 오엑스 「요기오」 2종과 동형모의고사 2종의 표지와 내지 편집디자인을 총괄하였습니다.\n\n2026·2027년판 / 선샤인유니북스",
+    "Led the cover and interior editorial design for two summary OX books (Yogio) and two mock exam books in the Seo Jeongpyo Police Studies series.\n\n2026 and 2027 editions / Sunshine Uni Books"
   ),
   images:[
     {
@@ -864,6 +865,37 @@ const projects = [
       link:"https://product.kyobobook.co.kr/detail/S000217566800",
       description:translated("2026 요기오: 요약 기출 오엑스 · 2025.09","2026 Summary OX \u00b7 2025.09")
     },
+    {
+      src:"images/seojeongpyo-2027-summary.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000221384764",
+      description:translated("2027 요기오: 요약 기출 오엑스 · 2026.09","2027 Summary OX \u00b7 2026.09")
+    },
+    {
+      src:"images/seojeongpyo-2026-mock12.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000219027229",
+      description:translated("2026 동형모의고사 12회 · 2026.01","2026 Mock Exams (12) \u00b7 2026.01")
+    },
+    {
+      src:"images/seojeongpyo-2026-2nd-mock10.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000220340700",
+      description:translated("2026 2차 대비 동형모의고사 10회 · 2026.06","2026 2nd Round Mock Exams (10) \u00b7 2026.06")
+    },
+    {src:"images/seojeongpyo-series-spec.jpg",description:translated("시리즈 시스템 시트 — 표지 9종의 판형·책등·색 조합, 인쇄용 PDF에서 측정","Series system sheet — trim sizes, spines and colour pairs of 9 covers, measured from the print PDFs")}
+  ],
+  link:"https://sunshineunibooks.store/books",
+  lat:-55,lng:100
+},
+{
+  number:"SR-009B",
+  lab:"02",
+  title:translated("서정표 경찰학 — 기출문제집 · 예상문제풀이","Seo Jeongpyo Police Studies — Past Exams · Practice Questions"),
+  year:"2025–2026",
+  category:"EDITORIAL / PUBLISHING",
+  description:translated(
+    "서정표 경찰학 시리즈 중 기출문제집 3종과 예상문제풀이 3종의 표지와 내지 편집디자인을 총괄하였습니다. 예상문제풀이는 시험 회차마다 색 조합을 바꾸고 제목 배치와 선물 상자 그래픽은 그대로 이어 갔습니다.\n\n2026·2027년판 / 선샤인유니북스",
+    "Led the cover and interior editorial design for three past-exam collections and three practice question books in the Seo Jeongpyo Police Studies series. In the practice question books, each exam round gets its own colour pair, while the title layout and gift-box graphic carry through.\n\n2026 and 2027 editions / Sunshine Uni Books"
+  ),
+  images:[
     {
       src:"images/seojeongpyo-2026-general.jpg",
       link:"https://product.kyobobook.co.kr/detail/S000218704746",
@@ -875,9 +907,9 @@ const projects = [
       description:translated("2026 단원별 기출문제집 2: 각론 · 2025.12","2026 Past Exams 2 \u00b7 2025.12")
     },
     {
-      src:"images/seojeongpyo-2026-mock12.jpg",
-      link:"https://product.kyobobook.co.kr/detail/S000219027229",
-      description:translated("2026 동형모의고사 12회 · 2026.01","2026 Mock Exams (12) \u00b7 2026.01")
+      src:"images/seojeongpyo-2027-pastexams.jpg",
+      link:"https://product.kyobobook.co.kr/detail/S000221809343",
+      description:translated("2027 기출문제집 · 2026.10","2027 Past Exams \u00b7 2026.10")
     },
     {
       src:"images/seojeongpyo-2026-practice.jpg",
@@ -890,24 +922,12 @@ const projects = [
       description:translated("2026 2차 시험대비 예상문제풀이 · 2026.06","2026 2nd Round Practice Questions \u00b7 2026.06")
     },
     {
-      src:"images/seojeongpyo-2026-2nd-mock10.jpg",
-      link:"https://product.kyobobook.co.kr/detail/S000220340700",
-      description:translated("2026 2차 대비 동형모의고사 10회 · 2026.06","2026 2nd Round Mock Exams (10) \u00b7 2026.06")
-    },
-    {
-      src:"images/seojeongpyo-2027-summary.jpg",
-      link:"https://product.kyobobook.co.kr/detail/S000221384764",
-      description:translated("2027 요기오: 요약 기출 오엑스 · 2026.09","2027 Summary OX \u00b7 2026.09")
-    },
-    {
-      src:"images/seojeongpyo-2027-pastexams.jpg",
-      link:"https://product.kyobobook.co.kr/detail/S000221809343",
-      description:translated("2027 기출문제집 · 2026.10","2027 Past Exams \u00b7 2026.10")
-    },
-    {src:"images/seojeongpyo-series-spec.jpg",description:translated("시리즈 시스템 시트 — 표지 8종의 판형·책등·색 조합, 인쇄용 PDF에서 측정","Series system sheet — trim sizes, spines and colour pairs of 8 covers, measured from the print PDFs")}
+      src:"images/seojeongpyo-2027-practice.jpg",
+      description:translated("2027 1차 시험대비 예상문제풀이 · 2026.12","2027 1st Round Practice Questions \u00b7 2026.12")
+    }
   ],
   link:"https://sunshineunibooks.store/books",
-  lat:-55,lng:100
+  lat:-46,lng:116
 },
 {
   number:"SR-022",
@@ -2618,7 +2638,7 @@ function buildReportsDrawer(order="lab") {
   wrap.innerHTML =
     '<div class="reports-head"><span class="reports-title">SR REPORTS</span><span class="reports-meta"><span>'+(order==="sr" ? "FILED BY SR NUMBER" : "FILED BY LAB")+'</span><span><b>'+String(projects.length).padStart(3,"0")+'</b> RECORDS · '+Object.keys(LABS).length+' LABS</span></span></div>'+
     '<div class="reports-drawer"><div class="reports-stack"></div></div>'+
-    '<div class="reports-front"><span class="reports-label">scientists[room] <i>research files</i> SR‑001 — SR‑'+String(projects.length).padStart(3,"0")+'</span></div>';
+    '<div class="reports-front"><span class="reports-label">scientists[room] <i>research files</i> SR‑001 — SR‑'+lastSrNumber()+'</span></div>';
   const stack = wrap.querySelector(".reports-stack");
   const dividerPos = ["10%","68%","16%","66%","4%"];
   let row = 0;
@@ -2734,7 +2754,7 @@ function buildLabIndexNodes() {
   grid.appendChild(buildLabMood());
   const cap = document.createElement("div");
   cap.className = "lab-caption";
-  cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+String(projects.length).padStart(3,"0")+"</span>";
+  cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+lastSrNumber()+"</span>";
   return [cap,grid];
 }
 
@@ -2832,7 +2852,7 @@ function renderProjectIndex(mode="all") {
 
       const cap = document.createElement("div");
       cap.className = "lab-caption";
-      cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+String(projects.length).padStart(3,"0")+"</span>";
+      cap.innerHTML = "<span>INDEX OF RESEARCH UNITS (05)</span><span>OBSERVE — QUESTION — EXPERIMENT — RECORD</span><span>SR-001 — SR-"+lastSrNumber()+"</span>";
       projectIndexList.appendChild(cap);
       projectIndexList.appendChild(grid);
       projectIndexList.appendChild(buildWxStrip());
