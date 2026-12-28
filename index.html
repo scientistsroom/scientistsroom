@@ -354,10 +354,14 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lab-detail .lc-fig,.lab-detail .lc-cut,.lab-detail .lc-code,.lab-detail .lc-files{display:none}
 .lab-detail .lc-name{font-size:40px}
 /* LAB page on phones: the works run straight down, without the LAB card */
-.lab-detail .lab-col,.lab-caption .lab-here,#projectIndexList .sr-labnav .ln-tabs{display:none}
+.lab-detail .lab-col,.lab-caption .lab-here{display:none}
+#projectIndexList .sr-labnav .ln-all,#projectIndexList .sr-labnav .ln-step{display:none}
+#projectIndexList .sr-labnav .ln-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:0;overflow:visible}
+#projectIndexList .sr-labnav .ln-tab{min-width:0;padding:11px 0 11px 8px;font-size:10px;letter-spacing:0}
+#projectIndexList .sr-labnav .ln-tab:last-child{border-right:0}
 #projectIndexList .sr-title{min-height:0}
-.sr-track{display:block;height:auto;overflow:visible;border-top:1px solid rgba(255,255,255,.16)}
-.sr-card{width:100%;padding:18px 0 22px;border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}
+.sr-track{display:block;height:auto;overflow:visible;margin-top:16px;border:1px solid rgba(255,255,255,.16);border-bottom:0}
+.sr-card{width:100%;padding:20px 18px 22px;border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}
 .sr-card .sr-img{margin-top:16px}
 .lab-caption .lab-back{width:auto;padding:8px 0}
 }
@@ -710,13 +714,14 @@ const projects = [
   images:[
     "images/nic-artplanner-01.jpg",
     {src:"images/nic-artplanner-02.jpg",description:translated("포스터 스펙 시트 — 최종 파일에서 측정","Poster spec sheet — measured from the final artwork")},
-    {src:"images/nic-artplanner-03.jpg",description:translated("로고타입 · 키비주얼 · 서체와 색 · 확장 그래픽","Logotype, key visual, type and colour, extended graphics")},
+    {src:"images/nic-artplanner-03.jpg",link:"https://aplounge.com/pages/junior-artplanner-edusystem",description:translated("로고타입 · 키비주얼 · 서체와 색 · 확장 그래픽","Logotype, key visual, type and colour, extended graphics")},
     {src:"images/nic-artplanner-04.jpg",description:translated("신세계 아카데미 홍보 화면 16:9","Shinsegae Academy promotion screen, 16:9")},
     {src:"images/nic-artplanner-05.jpg",description:translated("웹 배너 8종","Eight web banners")},
     {src:"images/nic-artplanner-06.jpg",description:translated("프로그램 소개서 6쪽","Programme brochure, 6 pages")},
-    {src:"images/nic-artplanner-07.jpg",description:translated("상세페이지 (1/2)","Landing page (1/2)")},
-    {src:"images/nic-artplanner-08.jpg",description:translated("상세페이지 (2/2)","Landing page (2/2)")}
+    {src:"images/nic-artplanner-07.jpg",link:"https://aplounge.com/pages/junior-artplanner-edusystem",description:translated("상세페이지 (1/2)","Landing page (1/2)")},
+    {src:"images/nic-artplanner-08.jpg",link:"https://aplounge.com/pages/junior-artplanner-edusystem",description:translated("상세페이지 (2/2)","Landing page (2/2)")}
   ],
+  link:"https://www.joongang.co.kr/article/25487780",
   lat:34,lng:-35
 },
 {
