@@ -41,6 +41,14 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .top-center{position:absolute;left:50%;transform:translateX(-50%);opacity:.35;pointer-events:none}
 .top-menu-button{border:0;background:none;padding:0;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .2s}
 .top-menu-button:hover{opacity:.5}
+/* KIM MIN U · LAB: a slow light passes over the letters, with a larger touch area */
+.top-menu-button{position:relative;color:transparent;background:linear-gradient(100deg,#a8a8a8 40%,#fff 50%,#a8a8a8 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:menuShine 3.4s ease-in-out infinite}
+.top-menu-button::after{content:"";position:absolute;inset:-16px}
+#projectsMenuButton{animation-delay:.5s}
+@keyframes menuShine{0%{background-position:100% 0;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}35%{filter:drop-shadow(0 0 6px rgba(255,255,255,.85))}70%,100%{background-position:0 0;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}}
+@media(prefers-reduced-motion:reduce){.top-menu-button{animation:none;background:none;color:inherit}}
+.title-link{display:inline;border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;transition:opacity .2s}
+.title-link:hover{opacity:.7}
 .title{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:clamp(38px,4.2vw,72px);line-height:.9;letter-spacing:-.065em;text-align:center;font-weight:600;white-space:nowrap;z-index:10}
 .guide-circle{position:absolute;width:min(58vw,720px);aspect-ratio:1;left:50%;top:48%;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.10);border-radius:50%;pointer-events:none}
 .guide-circle::before,.guide-circle::after{content:"";position:absolute;background:rgba(255,255,255,.09)}
@@ -345,8 +353,13 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .lab-detail .lab-col{height:auto;grid-template-columns:auto minmax(0,1fr)}
 .lab-detail .lc-fig,.lab-detail .lc-cut,.lab-detail .lc-code,.lab-detail .lc-files{display:none}
 .lab-detail .lc-name{font-size:40px}
-.sr-track{height:520px}
-.sr-card{flex-basis:72vw}
+/* LAB page on phones: the works run straight down, without the LAB card */
+.lab-detail .lab-col,.lab-caption .lab-here,#projectIndexList .sr-labnav .ln-tabs{display:none}
+#projectIndexList .sr-title{min-height:0}
+.sr-track{display:block;height:auto;overflow:visible;border-top:1px solid rgba(255,255,255,.16)}
+.sr-card{width:100%;padding:18px 0 22px;border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}
+.sr-card .sr-img{margin-top:16px}
+.lab-caption .lab-back{width:auto;padding:8px 0}
 }
 #projectsHome{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;transition:opacity .2s}
 #projectsHome:hover{opacity:.5}
@@ -473,7 +486,7 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 <button class="top-menu-button" id="projectsMenuButton" type="button">PROJECTS</button>
 </header>
 
-<h1 class="title">Scientists[room]<span class="seo-only"> 과학자의 방 — 그래픽 디자이너 김민우 포트폴리오</span></h1>
+<h1 class="title"><button class="title-link" id="titleAboutButton" type="button">Scientists[room]</button><span class="seo-only"> 과학자의 방 — 그래픽 디자이너 김민우 포트폴리오</span></h1>
 
 <div class="guide-circle">
 <div class="line one"></div>
@@ -684,6 +697,28 @@ const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project
 
 /* MAIN PROJECTS */
 const projects = [
+{
+  number:"SR-023",
+  lab:"01",
+  title:translated("더중앙 주니어 아트플래너","The JoongAng Junior Art Planner"),
+  year:"2026.12",
+  category:"BRANDING / CAMPAIGN",
+  description:translated(
+    "중앙일보(더중앙플러스)와 앤아이씨(NIC)가 여는 초등 4~6학년 인문·예술 교육 프로그램 「더중앙 주니어 아트플래너 1기」의 로고타입과 키비주얼, 홍보물 전반을 디자인했습니다.\n\n7강 과정을 7 × 7 그리드로 옮겨 로고·색·패턴의 기준을 세우고, 포스터에서는 모네의 정원 그림 위에 같은 그리드를 얹었습니다. 포스터, 배너 8종, 상세페이지, 프로그램 소개서, 신세계 아카데미 홍보물까지 하나의 시스템으로 이어집니다.",
+    "Logotype, key visual and promotional design for the first Junior Art Planner, a humanities and art programme for grades 4–6 hosted by the JoongAng Ilbo (The JoongAng Plus) and NIC.\n\nThe seven-session course becomes a 7 × 7 grid that sets the logo, colour and pattern rules; on the poster the same grid is laid over Monet's garden. One system runs through the posters, eight banners, the landing page, the programme brochure and the Shinsegae Academy promotion."
+  ),
+  images:[
+    "images/nic-artplanner-01.jpg",
+    {src:"images/nic-artplanner-02.jpg",description:translated("포스터 스펙 시트 — 최종 파일에서 측정","Poster spec sheet — measured from the final artwork")},
+    {src:"images/nic-artplanner-03.jpg",description:translated("로고타입 · 키비주얼 · 서체와 색 · 확장 그래픽","Logotype, key visual, type and colour, extended graphics")},
+    {src:"images/nic-artplanner-04.jpg",description:translated("신세계 아카데미 홍보 화면 16:9","Shinsegae Academy promotion screen, 16:9")},
+    {src:"images/nic-artplanner-05.jpg",description:translated("웹 배너 8종","Eight web banners")},
+    {src:"images/nic-artplanner-06.jpg",description:translated("프로그램 소개서 6쪽","Programme brochure, 6 pages")},
+    {src:"images/nic-artplanner-07.jpg",description:translated("상세페이지 (1/2)","Landing page (1/2)")},
+    {src:"images/nic-artplanner-08.jpg",description:translated("상세페이지 (2/2)","Landing page (2/2)")}
+  ],
+  lat:34,lng:-35
+},
 {
   number:"SR-014",
   lab:"04",
@@ -2861,6 +2896,9 @@ function renderProjectIndex(mode="all") {
 
     } else {
       const items = indexed.filter(item => item.project.lab===selectedLab);
+      if(window.matchMedia("(max-width:900px)").matches) {
+        items.sort((a,b) => a.project.number.localeCompare(b.project.number,"en",{numeric:true}));
+      }
 
       const cap = document.createElement("div");
       cap.className = "lab-caption";
@@ -2873,6 +2911,7 @@ function renderProjectIndex(mode="all") {
         renderProjectIndex("lab");
       });
       const mid = document.createElement("span");
+      mid.className = "lab-here";
       mid.textContent = "LAB "+selectedLab+" · "+LABS[selectedLab]+" — RESEARCH RECORDS";
       const end = document.createElement("span");
       end.textContent = String(items.length).padStart(2,"0")+" RECORDS";
@@ -3071,6 +3110,7 @@ function closeAbout() {
 }
 
 byId("aboutMenuButton").addEventListener("click",openAbout);
+byId("titleAboutButton").addEventListener("click",openAbout);
 byId("closeAbout").addEventListener("click",closeAbout);
 aboutOverlay.addEventListener("click",closeAbout);
 
