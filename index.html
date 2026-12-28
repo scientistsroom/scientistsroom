@@ -365,6 +365,15 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .sr-card .sr-img{margin-top:16px}
 .lab-caption .lab-back{width:auto;padding:8px 0}
 }
+/* LAB page on computers: four works a row, the rest drop to the next row; the LAB card stays in view */
+@media(min-width:901px){
+#projectIndexList .lab-detail{height:auto;align-items:start}
+#projectIndexList .lab-detail .lab-col{position:sticky;top:0;height:max(380px,calc(100dvh - 378px));border-bottom:1px solid rgba(255,255,255,.16)}
+#projectIndexList .sr-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(max(380px,calc(100dvh - 378px)),auto);overflow:visible;cursor:default}
+#projectIndexList .sr-card{border-bottom:1px solid rgba(255,255,255,.16)}
+#projectIndexList .sr-tnav{display:none!important}
+}
+@media(min-width:901px) and (max-width:1279px){#projectIndexList .sr-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #projectsHome{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;transition:opacity .2s}
 #projectsHome:hover{opacity:.5}
 .project-index-scroll.has-pager{overflow:hidden;padding:0;position:relative;display:flex;flex-direction:column}
