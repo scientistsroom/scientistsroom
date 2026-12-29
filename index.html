@@ -365,6 +365,18 @@ button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:4px}
 .sr-track{display:block;height:auto;overflow:visible;margin-top:16px;border:1px solid rgba(255,255,255,.16);border-bottom:0}
 .sr-card{width:100%;padding:20px 18px 22px;border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}
 .sr-card .sr-img{margin-top:16px}
+/* LAB page on phones: two works a row, picture first, so several fit on one screen */
+#projectIndexList .sr-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid rgba(255,255,255,.16);border-left:1px solid rgba(255,255,255,.16)}
+#projectIndexList .sr-card{padding:10px 10px 14px;border-right:1px solid rgba(255,255,255,.16);min-width:0}
+#projectIndexList .sr-card .sr-img{order:-1;margin:0 0 11px;aspect-ratio:16/9}
+#projectIndexList .sr-card .sr-img img{padding:0}
+#projectIndexList .sr-card .sr-top{align-items:baseline;padding-bottom:7px}
+#projectIndexList .sr-card .sr-no{font-size:17px;line-height:1;letter-spacing:-.03em}
+#projectIndexList .sr-card .sr-year{font-size:9px;letter-spacing:.02em;white-space:nowrap}
+#projectIndexList .sr-card .sr-title{margin-top:8px;font-size:13.5px;line-height:1.3;letter-spacing:-.02em}
+#projectIndexList .sr-card .sr-cat{margin-top:6px;font-size:8.5px;letter-spacing:.02em}
+#projectIndexList .sr-card .sr-foot{display:none}
+@media(hover:none){#projectIndexList .sr-card:hover{background:transparent;color:#f5f5f5}#projectIndexList .sr-card:hover .sr-img img{filter:grayscale(1);transform:none}}
 .lab-caption .lab-back{width:auto;padding:8px 0}
 }
 #projectIndexList .sr-labnav .ln-step{display:none}
@@ -701,13 +713,13 @@ const tr = value =>
     : (value?.[language] || value?.kr || "");
 
 /* LABS */
-const LABS = {"01": "SIGN", "02": "SYSTEM", "03": "TEXTURE", "04": "GLOW", "05": "SCENE"};
+const LABS = {"01": "SCENE", "02": "SIGN", "03": "TEXTURE", "04": "GLOW", "05": "SYSTEM"};
 const LAB_INFO = {
-  "01":{name:"Sign",concept:translated("정체성에 관한 연구","Research on Identity")},
-  "02":{name:"System",concept:translated("기록에 관한 연구","Research on Record")},
+  "01":{name:"Scene",concept:translated("시선에 관한 연구","Research on Gaze")},
+  "02":{name:"Sign",concept:translated("정체성에 관한 연구","Research on Identity")},
   "03":{name:"Texture",concept:translated("물성에 관한 연구","Research on Touch")},
   "04":{name:"Glow",concept:translated("흐름에 관한 연구","Research on Flow")},
-  "05":{name:"Scene",concept:translated("시선에 관한 연구","Research on Gaze")}
+  "05":{name:"System",concept:translated("기록에 관한 연구","Research on Record")}
 };
 const lastSrNumber = () => String(Math.max(...projects.map(p => parseInt(String(p.number).replace(/\D/g,""),10)||0))).padStart(3,"0");
 const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project.lab] : "";
@@ -716,7 +728,7 @@ const labLabel = project => project.lab ? "LAB "+project.lab+" · "+LABS[project
 const projects = [
 {
   number:"SR-023",
-  lab:"01",
+  lab:"02",
   title:translated("더중앙 주니어 아트플래너","The JoongAng Junior Art Planner"),
   year:"2026.12",
   category:"BRANDING / CAMPAIGN",
@@ -753,7 +765,7 @@ const projects = [
 },
 {
   number:"SR-001",
-  lab:"01",
+  lab:"02",
   title:translated("꿈꾸는 고양이","Dream Cat Shelter"),
   year:"2023",
   category:"BRANDING",
@@ -766,7 +778,7 @@ const projects = [
 },
 {
   number:"SR-019",
-  lab:"05",
+  lab:"01",
   title:"Orv",
   year:"2024",
   category:"BRANDING",
@@ -790,7 +802,7 @@ const projects = [
 },
 {
   number:"SR-020",
-  lab:"05",
+  lab:"01",
   title:translated("어드벤트 캘린더 — 패키지","Advent Calendar — Package"),
   year:"2024",
   category:"PACKAGE",
@@ -809,7 +821,7 @@ const projects = [
 },
 {
   number:"SR-021",
-  lab:"05",
+  lab:"01",
   title:translated("어드벤트 캘린더 — 엽서","Advent Calendar — Postcard"),
   year:"2024",
   category:"POSTCARD",
@@ -846,7 +858,7 @@ const projects = [
 },
 {
   number:"SR-006",
-  lab:"02",
+  lab:"05",
   title:translated("임종희 경찰형사법 파이널 모의고사","Im Jonghee Police Criminal Law Final Mock Exams"),
   year:"2024–2026",
   category:"EDITORIAL / PUBLISHING",
@@ -887,7 +899,7 @@ const projects = [
 },
 {
   number:"SR-007",
-  lab:"02",
+  lab:"05",
   title:translated("학교종합안전연구소","Ministry of Education Report"),
   year:"2025",
   category:"EDITORIAL",
@@ -900,7 +912,7 @@ const projects = [
 },
 {
   number:"SR-008",
-  lab:"02",
+  lab:"05",
   title:translated("교육청","Office of Education"),
   year:"2025",
   category:"PM SAFETY EDUCATION",
@@ -914,7 +926,7 @@ const projects = [
 },
 {
   number:"SR-009A",
-  lab:"02",
+  lab:"05",
   title:translated("서정표 경찰학 — 요기오 · 동형모의고사","Seo Jeongpyo Police Studies — Summary OX · Mock Exams"),
   year:"2025–2026",
   category:"EDITORIAL / PUBLISHING",
@@ -950,7 +962,7 @@ const projects = [
 },
 {
   number:"SR-009B",
-  lab:"02",
+  lab:"05",
   title:translated("서정표 경찰학 — 기출문제집 · 예상문제풀이","Seo Jeongpyo Police Studies — Past Exams · Practice Questions"),
   year:"2025–2026",
   category:"EDITORIAL / PUBLISHING",
@@ -995,7 +1007,7 @@ const projects = [
 },
 {
   number:"SR-022",
-  lab:"05",
+  lab:"01",
   title:"spacehaeso : 조용한 형상들의 엄습",
   year:"2025",
   category:"PHOTO",
@@ -1028,7 +1040,7 @@ const projects = [
 },
 {
   number:"SR-010",
-  lab:"02",
+  lab:"05",
   title:translated("동국대학교","Dongguk University"),
   year:"2026",
   category:"EDITORIAL / PUBLISHING",
@@ -1041,7 +1053,7 @@ const projects = [
 },
 {
   number:"SR-002",
-  lab:"01",
+  lab:"02",
   title:translated("홍익대학교","Hongik University"),
   year:"2026",
   category:"HOMEPAGE",
@@ -1103,7 +1115,7 @@ const projects = [
 },
 {
   number:"SR-004",
-  lab:"01",
+  lab:"02",
   title:"Logo Collection",
   year:"",
   category:"BRANDING",
@@ -1170,7 +1182,7 @@ const projects = [
 },
 {
   number:"SR-003",
-  lab:"01",
+  lab:"02",
   title:translated("밴드 산토끼 슬로건","Band SANTOKKI Slogan"),
   year:"2026.10",
   category:"BRANDING / MERCH",
@@ -1187,7 +1199,7 @@ const projects = [
 },
 {
   number:"SR-005",
-  lab:"01",
+  lab:"02",
   title:translated("나고리","nagori"),
   year:"2026.11",
   category:"BRANDING / MENU DESIGN",
@@ -2274,7 +2286,7 @@ function getYearValue(project) {
 function labFigure(lab) {
   const W = 200, H = 200;
   let g = "";
-  if(lab==="01") {            // identity: five bars, the centre one splits
+  if(lab==="02") {            // identity: five bars, the centre one splits
     [20,56,92,128,164].forEach((x,i) => {
       if(i===2) {
         g += '<rect x="'+x+'" y="0" width="16" height="78"/><rect x="'+x+'" y="122" width="16" height="78"/>';
@@ -2282,7 +2294,7 @@ function labFigure(lab) {
         g += '<rect x="'+x+'" y="0" width="16" height="200"/>';
       }
     });
-  } else if(lab==="02") {     // record: five ruled lines
+  } else if(lab==="05") {     // record: five ruled lines
     [200,200,200,128,72].forEach((len,i) => {
       g += '<rect x="0" y="'+(18+i*38)+'" width="'+len+'" height="10"/>';
     });

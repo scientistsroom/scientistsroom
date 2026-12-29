@@ -12,11 +12,11 @@
 /* 공통: SVG 요소를 각자 중심 기준으로 변형 */
 .lab-col .lc-fig svg * { transform-box: fill-box; transform-origin: center; }
 
-/* LAB 01 정체성 — 픽셀 디더 피라미드. hover 하면 안쪽 픽셀이 하나씩 꺼지고 윤곽 픽셀만 남음 */
+/* LAB 02 정체성 — 픽셀 디더 피라미드. hover 하면 안쪽 픽셀이 하나씩 꺼지고 윤곽 픽셀만 남음 */
 .fx-identity .fx-px { transition: opacity .08s linear; transition-delay: 0s; }
 .fx-identity:hover .fx-px:not(.edge):not(.keep) { opacity: 0; transition-delay: var(--d); }
 
-/* LAB 02 기록 — 단어 단위로 머뭇거리며 써짐 */
+/* LAB 05 기록 — 단어 단위로 머뭇거리며 써짐 */
 .fx-record .fx-word { transform-origin: left center; }
 .fx-record:hover .fx-word {
   animation: fxWrite var(--t, .35s) cubic-bezier(.5, 0, .2, 1) var(--d, 0s) both;
@@ -49,7 +49,7 @@
 .fx-flow:hover .lc-fig circle:nth-child(3) { animation-delay: 1.2s; }
 @keyframes fxDraw { from { stroke-dashoffset: 302; } to { stroke-dashoffset: 0; } }
 
-/* LAB 05 시선 — 픽셀 디더 지구. hover 하면 천천히 자전 (JS가 픽셀을 다시 그림) */
+/* LAB 01 시선 — 픽셀 디더 지구. hover 하면 천천히 자전 (JS가 픽셀을 다시 그림) */
 .fx-gaze .lc-fig svg { animation: none; }
 
 /* 터치 기기(폰·태블릿): 마우스를 올릴 수 없으니 효과가 저절로 계속 반복 — LAB 목록과 메인 LAB 띠 아이콘 모두.
@@ -282,7 +282,7 @@
 
 /* ================= LAB 아이콘 hover ================= */
 (function () {
-  var FX = ['fx-identity', 'fx-record', 'fx-matter', 'fx-flow', 'fx-gaze'];
+  var FX = ['fx-gaze', 'fx-identity', 'fx-matter', 'fx-flow', 'fx-record'];
   var NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs) {
     var e = document.createElementNS(NS, tag);
@@ -290,7 +290,7 @@
     return e;
   }
 
-  // LAB 01 정체성 — 픽셀 디더 피라미드 (아래는 촘촘, 위로 갈수록 성기게)
+  // LAB 02 정체성 — 픽셀 디더 피라미드 (아래는 촘촘, 위로 갈수록 성기게)
   function buildIdentity(svg) {
     svg.innerHTML = '';
     svg.setAttribute('data-fx', '1');
@@ -315,7 +315,7 @@
     }
   }
 
-  // LAB 02 기록 — 줄을 단어 조각으로 나누고 불규칙한 타이밍 부여 (평소 모양은 그대로)
+  // LAB 05 기록 — 줄을 단어 조각으로 나누고 불규칙한 타이밍 부여 (평소 모양은 그대로)
   function buildRecord(svg) {
     svg.setAttribute('data-fx', '1');
     var t = 0;
@@ -363,7 +363,7 @@
     svg.appendChild(g);
   }
 
-  // LAB 05 시선 — 픽셀 디더 지구(달 레퍼런스). 위경도에 바다·크레이터 지도를 두고 빛 방향으로 명암 → 4×4 디더
+  // LAB 01 시선 — 픽셀 디더 지구(달 레퍼런스). 위경도에 바다·크레이터 지도를 두고 빛 방향으로 명암 → 4×4 디더
   var GAZE_SPOTS = [  // [경도, 위도, 반경, 어두움]
     [-.9, .35, .45, .9], [-.25, .55, .3, .8], [.45, .25, .35, .85], [.95, -.1, .4, .7], [-.45, -.2, .26, .9],
     [.1, -.5, .2, .9], [1.8, .3, .5, .8], [2.55, -.25, .42, .8], [-1.9, 0, .5, .7], [-2.8, .4, .35, .8],
